@@ -140,6 +140,7 @@ footer{padding-block:28px 48px;color:var(--muted)}
 
   <div class="tab" data-tab="pazar" hidden>
     <section class="full"><h2>Route to market</h2><p class="stage" id="rtl"></p><p class="soft lim" id="rtn"></p><ul class="dec vs" id="rtc"></ul></section>
+    <div id="rtg"></div>
     <div class="pick" id="rtp" role="group" aria-label="Pazar seç"></div>
     <div id="rtm"></div>
     <section class="full"><h2>Doğrulanmayanlar</h2><ul id="rtu"></ul></section>
@@ -243,10 +244,11 @@ function files() {
 let pick = 0;
 function market(r, line) { // iki pazar ayrı ayrı, düğmeyle değişir
   if (!r || !r.markets) return; const key = pick + JSON.stringify(r); if ($('rtm').dataset.k === key) return; $('rtm').dataset.k = key;
-  const m = r.markets[pick], blocks = m.blocks.map(x => el('section', { className: 'full' }, el('h2', { textContent: x.h }), x.note ? el('p', { className: 'soft lim', textContent: x.note }) : null,
+  const build = a => a.map(x => el('section', { className: 'full' }, el('h2', { textContent: x.h }), x.note ? el('p', { className: 'soft lim', textContent: x.note }) : null,
     x.table ? el('table', { className: 'money' + (/^Toplam/.test(x.table.at(-1)[0]) ? '' : ' flat') }, el('thead', {}, el('tr', {}, ...x.head.map(h => el('th', { scope: 'col', textContent: h })))),
       el('tbody', {}, ...x.table.map(t => el('tr', {}, el('th', { scope: 'row', textContent: t[0] }, t[x.head.length] ? el('small', { textContent: t[x.head.length] }) : null), ...t.slice(1, x.head.length).map(v => el('td', { textContent: v }))))))
     : el('ul', { className: x.rows.some(t => t[2]) ? 'dec' : 'dec two' }, ...x.rows.map(line))));
+  const m = r.markets[pick], blocks = build(m.blocks); $('rtg').replaceChildren(...build(r.common || []));
   $('rtl').textContent = r.lead; $('rtn').textContent = r.note;
   $('rtc').replaceChildren(line(['', ...r.markets.map(x => x.name)]), ...r.compare.map(line)); $('rtc').firstChild.style.fontWeight = 600;
   if (!$('rtp').children.length) $('rtp').append(...r.markets.map((x, i) => el('button', { type: 'button', textContent: x.name, onclick: () => { pick = i; market(docs['project/strategy'].rtm, line); } })));
@@ -283,7 +285,7 @@ function paint() {
   $('sup').replaceChildren(...list('suppliers').sort((a, b) => ((STATUS.indexOf(b.status) + 1) % 7) - ((STATUS.indexOf(a.status) + 1) % 7) || a.name.localeCompare(b.name, 'tr')).map(x => {
     const sel = el('select', { ariaLabel: x.name + ' durumu', onchange: async () => { sel.disabled = true; try { await call({ op: 'set', id: x.id, data: { status: sel.value } }); } catch (e) { sel.value = x.status; sel.disabled = false; say('foot', MSG[e], true); } } }, ...STATUS.map(o => el('option', { textContent: o })));
     sel.value = x.status; return el('li', {}, el('h3', { textContent: x.name }), sel, el('p', { textContent: x.note || '' })); }));
-  say('foot', 'Plan özeti: ' + (s.version || '') + '. Sayfa kendini dakikada bir yeniler, son yenileme ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '.');
+  say('foot', 'Sayfa kendini dakikada bir yeniler, son yenileme ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '.');
 }
 const store = { get: () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } }, set: v => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
 async function login(c) {
