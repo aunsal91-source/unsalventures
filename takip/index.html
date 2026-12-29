@@ -115,10 +115,12 @@ footer{padding-block:28px 48px;color:var(--muted)}
     <section class="stand" id="now" hidden><h2>Şu an neredeyiz</h2><p class="stage" id="nowt"></p><dl id="nowr"></dl></section>
     <section class="stand"><h2>Yol haritası</h2><ol class="steps" id="steps"></ol></section>
     <form class="write" id="uf">
-      <label for="ut">Yeni gelişme yaz</label>
-      <textarea id="ut" maxlength="5000" required placeholder="Örneğin: Bugün üreticiyle görüştük, teklif cuma günü gelecek."></textarea>
-      <div class="row"><p class="soft" id="um" role="status">Bunu ortağın da görür. Claude bir sonraki çalışmasında okuyup planı günceller.</p><button class="btn">Gönder</button></div>
+      <h2>Fikirler ve konuşulacaklar</h2>
+      <label for="ut">Aklına gelen fikri veya konuşulacak konuyu yaz</label>
+      <textarea id="ut" maxlength="5000" required placeholder="Örneğin: Hediye kutusunu konuşalım, kapağın içine kısa bir not koyabiliriz."></textarea>
+      <div class="row"><p class="soft" id="um" role="status">Bunu ortağın da görür. Claude bir sonraki çalışmasında okuyup planı günceller.</p><button class="btn">Ekle</button></div>
     </form>
+    <section class="full" id="ideabox" hidden><h2>Yazılanlar</h2><ul class="feed" id="ideas"></ul></section>
     <section class="full"><h2>Gelişmeler</h2><ul class="feed" id="feed"></ul><details id="oldbox" hidden><summary>Eski gelişmeler</summary><ul class="feed" id="old"></ul></details></section>
   </div>
 
@@ -262,7 +264,8 @@ function paint() {
   const s = docs['project/strategy'] || {};
   $('login').hidden = true; $('app').hidden = $('who').hidden = false;
   $('me').textContent = me; $('name').textContent = s.name || 'Proje takip'; $('sub').textContent = s.brand || ''; if (s.mark) { const [a, ...b] = s.mark.split(' '); $('mark').replaceChildren(a + ' ', el('span', { textContent: b.join(' ') })); } pictures(s); files();
-  const u = list('updates').sort((a, b) => b.at.localeCompare(a.at));
+  const w = list('updates').sort((a, b) => b.at.localeCompare(a.at)), u = w.filter(x => x.by === 'Claude'), idea = w.filter(x => x.by !== 'Claude'); // yazdıklarımız ayrı, plandaki gelişmeler ayrı
+  $('ideas').replaceChildren(...idea.map(entry)); $('ideabox').hidden = !idea.length;
   $('feed').replaceChildren(...u.slice(0, 8).map(entry)); $('old').replaceChildren(...u.slice(8).map(entry)); $('oldbox').hidden = u.length <= 8;
   const f = list('followups'), open = f.filter(x => !x.done).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.at.localeCompare(b.at)), dn = f.filter(x => x.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
   $('todo').replaceChildren(...(open.length ? open.map(todo) : [el('li', { textContent: 'Açık iş kalmadı.' })]));
