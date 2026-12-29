@@ -43,6 +43,7 @@ label{font-weight:600}
 .top{padding-block:40px 28px}.top>div{display:grid;gap:12px}#hero{display:block;width:100%;height:auto;border-radius:14px}
 .top.has{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:40px;align-items:center}
 .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}.pics li{border:0;padding:0;display:grid;gap:10px;align-content:start}.pics img{width:100%;height:auto;border-radius:14px;display:block}
+.tech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px;padding-block:8px 20px}.tech li{border:0;padding:0;display:grid;gap:8px;align-content:start}.tech img{width:100%;height:480px;object-fit:contain;background:#fff;border-radius:14px;padding:12px;display:block}
 .write{background:var(--tint);border-radius:14px;padding:22px;display:grid;gap:12px}
 .write .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;padding-block:44px 20px;align-items:start}
@@ -83,7 +84,7 @@ dl{margin:0}dl div{border-top:1px solid var(--line);padding:12px 0}dt{font-weigh
 .files li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center}.files p{max-width:65ch}
 .rule{border-top:1px solid var(--line);padding-top:14px;font-weight:600}
 footer{padding-block:28px 48px;color:var(--muted)}
-@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr);gap:14px}.alt{grid-template-columns:minmax(0,1fr)}.stand dl{grid-template-columns:minmax(0,1fr)}.top.has{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:20px}.top.has img{order:-1}.pics{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:36px}.sup{grid-template-columns:minmax(0,1fr)}.dec li,.dec.two li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.tech{grid-template-columns:minmax(0,1fr)}.tech img{height:auto;max-height:560px}.steps{grid-template-columns:minmax(0,1fr);gap:14px}.alt{grid-template-columns:minmax(0,1fr)}.stand dl{grid-template-columns:minmax(0,1fr)}.top.has{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:20px}.top.has img{order:-1}.pics{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:36px}.sup{grid-template-columns:minmax(0,1fr)}.dec li,.dec.two li{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.map{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 10px}.money th,.money td{padding-left:8px;font-size:.95rem}.money small{font-size:.9rem}.map a{min-height:44px;font-size:.95rem}}
 @media(max-width:520px){.mark{font-size:.9rem;font-stretch:100%}.who{gap:8px}.add{grid-template-columns:minmax(0,1fr) auto}.add div:first-child{grid-column:1/-1}.sup li{grid-template-columns:minmax(0,1fr)}.write{padding:18px}.write .btn{width:100%}}
 </style>
@@ -141,7 +142,7 @@ footer{padding-block:28px 48px;color:var(--muted)}
   </div>
 
   <div class="tab" data-tab="sise" hidden>
-    <section class="full" id="specbox" hidden><h2>Şişe özellikleri</h2><p class="soft" id="specn"></p><ul class="dec" id="specs"></ul></section>
+    <section class="full" id="specbox" hidden><h2>Şişe özellikleri</h2><p class="soft lim" id="specn"></p><ul class="tech" id="tech"></ul><ul class="dec" id="specs"></ul></section>
     <section class="full" id="picbox" hidden><h2>Tasarımlar</h2><ul class="pics" id="pics"></ul></section>
   </div>
 
@@ -202,7 +203,7 @@ async function show(im, id) { // görsel bir kez indirilir, sonra bellekten geli
   try { im.src = await (src[id] ||= call({ op: 'img', id })); im.hidden = false; } catch { delete src[id]; }
 }
 function pictures(s) {
-  const all = list('images').map(x => ({ ...x, k: x.id.slice(7) })), h = all.find(x => x.k === s.hero), rest = all.sort((a, b) => b.at.localeCompare(a.at));
+  const all = list('images').map(x => ({ ...x, k: x.id.slice(7) })), h = all.find(x => x.k === s.hero), rest = all.filter(x => !x.tech).sort((a, b) => b.at.localeCompare(a.at));
   $('top').classList.toggle('has', !!h);
   $('heron').textContent = h ? h.note : '';
   if (h && $('hero').dataset.k !== h.k) { $('hero').dataset.k = h.k; $('hero').alt = h.title; show($('hero'), h.k); }
@@ -210,8 +211,8 @@ function pictures(s) {
   if (d) { $('altn').textContent = d.note; $('altr').replaceChildren(...s.alt.rows.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
     if ($('alti').dataset.k !== d.k) { $('alti').dataset.k = d.k; $('alti').alt = d.title; show($('alti'), d.k); } }
   $('picbox').hidden = !rest.length;
-  if ($('pics').dataset.k !== JSON.stringify(rest)) { $('pics').dataset.k = JSON.stringify(rest);
-    $('pics').replaceChildren(...rest.map(x => { const im = el('img', { alt: x.title, hidden: true }); show(im, x.k); return el('li', {}, im, el('h3', { textContent: x.title }), el('p', { className: 'soft', textContent: x.note })); })); }
+  for (const [box, a] of [['pics', rest], ['tech', all.filter(x => x.tech).sort((a, b) => a.tech - b.tech)]]) if ($(box).dataset.k !== JSON.stringify(a)) { $(box).dataset.k = JSON.stringify(a);
+    $(box).replaceChildren(...a.map(x => { const im = el('img', { alt: x.title, hidden: true }); show(im, x.k); return el('li', {}, im, el('h3', { textContent: x.title }), el('p', { className: 'soft', textContent: x.note })); })); }
 }
 async function download(f, b) { // dosya da girişten sonra, istenince gelir
   b.disabled = true; say('xm', 'Dosya hazırlanıyor');
