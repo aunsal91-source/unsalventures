@@ -27,7 +27,7 @@ function barisUyari(t){const e=$('baris');e.classList.toggle('a',!!t);if(t&&e.te
 function barisBitti(t,r,c){if(BAR&&BAR.st=='baris')BAR.st='walk';G.bt=rnd(60,90);IZ=[];barisUyari('');if(KOAL)KOAL.visible=false;if(r)give(r);if(t)toast(t,c)}
 const duz=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),n=Math.ceil(l/.8);for(let i=1;i<n;i++)if(blocked(lerp(ax,bx,i/n),0,lerp(az,bz,i/n)))return false;return true};
 function barisTick(dt){if(G.bt===undefined)G.bt=40;if(kovala()){barisUyari(sayOpen?'':'Barış geliyor: '+Math.round(Math.hypot(BAR.x-G.x,BAR.z-G.z))+' m, kaç!');return}
- if(KOAL&&KOAL.visible){KOAL.visible=false}if($('baris').classList.contains('a'))barisUyari('');if((G.bt-=dt)>0||sayOpen||zam||G.charge>=0)return;
+ if(KOAL&&KOAL.visible){KOAL.visible=false}if($('baris').classList.contains('a'))barisUyari('');if((G.bt-=dt)>0||sayOpen||zam||G.sean||G.charge>=0)return;
  BGEO=BGEO||guyParts({skin:SKIN[0],top:'#22252b',bottom:'#5b6f8c',hair:'#2a1d15',beard:1,short:1,shoes:'#f2f2ee'});
  let yer=null;for(let k=0;k<80&&!yer;k++){const a=k<50?G.yaw+rnd(-1.1,1.1):rnd(TAU),r=rnd(15,20),x=G.x+Math.sin(a)*r,z=G.z+Math.cos(a)*r;if(H(x,z)>1&&!blocked(x,0,z)&&duz(x,z,G.x,G.z))yer=[x,z]}if(!yer){G.bt=5;return}
  if(BAR&&!BAR.gone)rmNpc(BAR);const c=new Guy(BGEO,1.02);scene.add(c.g);BAR={c,x:yer[0],z:yer[1],y:H(...yer),yaw:Math.atan2(G.x-yer[0],G.z-yer[1]),st:'baris',t:0,s:0,v:1.4,o:1.3,fem:0,laf:1};npcs.push(BAR);IZ=[];
