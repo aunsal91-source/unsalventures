@@ -8,6 +8,6 @@ function aysegulKur(){const[x,z,nx,nz]=W.pois.find(p=>p.id=='aysegul').a,y=H(x+n
  const l=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.5,.8)}));l.position.set(0,2.5,.42);g.add(l);g.position.set(x,y,z);g.rotation.y=Math.atan2(nx,nz);scene.add(g)}
 function aysegul(){if(!(G.adr>0))return say('Ayşegül Hanım','Sen bugün pek sakinsin canım. Önce git Espumoso\'da bir otur, sonra gel.',[['Haklısın abla']]);
  say('Ayşegül Hanım','Oy oy, nabzın kapıdan duyuluyor. Geç bakalım.',[['15 dakikalık seans, 150 ₺',()=>{give(0,-150);seans()},S0.p<150],['Yanlış kapıyı çalmışım']])}
-function seans(){if(kovala())barisBitti('Barış kapıda kaldı, kurtuldun');G.sean=1;G.auto=null;hold=false;const k=$('kara');k.textContent='15 dakika sonra';k.classList.add('a');SES.tone(330,.5,'sine',.1,220);
+function seans(){if(kovala())barisBitti(KOV[BAR.kim].ad+' kapıda kaldı, kurtuldun');G.sean=1;G.auto=null;hold=false;const k=$('kara');k.textContent='15 dakika sonra';k.classList.add('a');SES.tone(330,.5,'sine',.1,220);
  setTimeout(()=>{G.adr=0;adrHud();G.st=100;G.pant=0;const a=W.pois.find(p=>p.id=='aysegul').a;G.x=a[0]+a[2]*2;G.z=a[1]+a[3]*2;G.yaw=Math.atan2(a[2],a[3]);G.cy=G.yaw+.5},1200);
  setTimeout(()=>{k.classList.remove('a');G.sean=0;[523,659,784].forEach((f,i)=>SES.tone(f,.4,'sine',.12,0,i*.16));puff(G.x,G.y+1.7,G.z,6);say(BARZO[G.b].ad,'Oh be, zehrimi attım!',[['Dünya varmış']]);toast('Rahatladın: adrenalin sıfır, nefes full','g')},2700)}
