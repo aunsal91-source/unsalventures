@@ -1,0 +1,14 @@
+// Tüm sesler tarayıcıda üretilir; dosya yok
+const SES={ctx:null,on:true,beatT:0,beatK:null,step:0,
+ init(){if(this.ctx)return this.ctx.resume();const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.ctx=new A();this.out=this.ctx.createGain();this.out.gain.value=.5;this.out.connect(this.ctx.destination);const b=this.nb=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1},
+ tone(f,d=.15,type='triangle',v=.2,f2,at=0){if(!this.ctx||!this.on)return;const t=this.ctx.currentTime+at,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.out);o.start(t);o.stop(t+d)},
+ noise(d=.2,f=1200,v=.3,q=1,type='bandpass',at=0){if(!this.ctx||!this.on)return;const t=this.ctx.currentTime+at,s=this.ctx.createBufferSource(),b=this.ctx.createBiquadFilter(),g=this.ctx.createGain();s.buffer=this.nb;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.04,d/3));g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(this.out);s.start(t,Math.random()*.5);s.stop(t+d)},
+ glass(){this.noise(.25,5200,.5,.8,'highpass');[2100,3300,4700].forEach((f,i)=>this.tone(f,.2,'sine',.09,f*.8,i*.03))},
+ swish(){this.noise(.18,2600,.35,2)},hit(){this.noise(.1,300,.8,1,'lowpass');this.tone(150,.14,'square',.18,60)},
+ pant(){this.noise(.26,900,.35,1.6);this.noise(.3,600,.28,1.6,'bandpass',.32)},
+ coin(){this.tone(880,.09,'square',.08);this.tone(1320,.2,'square',.08,0,.08)},bad(){this.tone(240,.3,'sawtooth',.12,110)},adim(v){this.noise(.05,v?380:260,.12,1,'lowpass')},eat(){for(let i=0;i<4;i++)this.noise(.07,1500,.25,1,'bandpass',i*.16)},
+ // dans / parti ritimleri: davul düzeni + küçük ezgi
+ beat(k){if(this.beatK===k)return;this.beatK=k;this.step=0;this.beatT=this.ctx?this.ctx.currentTime+.05:0},
+ tick(){if(!this.ctx||this.beatK===null||!this.on)return;const K={0:[120,'D..kD.k.',[0,2,3,2,0,-2,0,2]],1:[150,'D.kkD.k.',[7,5,3,5,7,8,7,5]],2:[58,'D...k.D.k',[0,-1,3,2,0,-1,-4,-1,0]],3:[138,'D.k.D.kk',[0,0,3,0,5,3,0,-2]],4:[112,'D..DkD.k',[0,12,0,7,0,12,3,7]],5:[118,'D.k.D.k.',[0,3,5,7,5,3,0,-2]],6:[128,'DD.kD..k',[0,1,4,5,4,1,0,1]],parti:[126,'D.k.D.k.',[0,7,3,7,0,8,3,8]]}[this.beatK];const dt=30/K[0];
+  while(this.beatT<this.ctx.currentTime+.15){const at=Math.max(0,this.beatT-this.ctx.currentTime),p=K[1],n=this.step%p.length,c=p[n];if(c=='D'){this.tone(130,.22,'sine',.5,45,at)}else if(c=='k')this.noise(.07,2400,.3,.8,'bandpass',at);const m=K[2][n];if(this.step%4!=3)this.tone(293.7*2**(m/12)*(this.step%32>15?1.122:1),dt*.95,this.beatK===4||this.beatK==='parti'?'square':'sawtooth',.055,0,at);this.step++;this.beatT+=dt}}
+};
