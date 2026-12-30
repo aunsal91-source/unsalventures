@@ -1,0 +1,45 @@
+// Bajar Pilav: seyyar araba, ilerleyen kuyruk. Barış: önünü kesip 50 lira alır, deftere yazar.
+const PIL={x:-68,z:154.9,a:.98,q:[],t:4},slotZ=s=>PIL.z-1.75-s*PIL.a, yan=s=>PIL.x+(s%2?.09:-.09);   // kuyruk 6. Sokak'ın içine, kuzeye uzar
+function pilavKur(){const P=PIL,y=H(P.x,P.z)+.12,L=[[B,'#c8322b',0,.72,0,2.2,.62,.95],[B,'#f2c230',0,.98,.49,2.2,.09,.02],[B,'#f2c230',0,.47,.49,2.2,.05,.02],[B,'#e9e5da',0,1.06,0,2.3,.06,1.05],[S,'#f8edc6',-.38,1.09,0,.62,.3,.36],[S,'#efd9a0',.62,1.09,.02,.34,.16,.3],[B,'#8d949a',1.32,.95,0,.4,.04,.7]];
+ for(let i=0;i<34;i++){const a=i*2.4,r=.1+(i%7)*.045;L.push([S,i%3?'#d9a441':'#b9793a',.62+Math.cos(a)*r,1.23-r*.25,.02+Math.sin(a)*r*.8,.035,.03,.035])}for(let i=0;i<16;i++){const a=i*2.4,r=.12+(i%5)*.08;L.push([S,'#c98f3f',-.38+Math.cos(a)*r*1.3,1.37-r*r*.9,Math.sin(a)*r*.7,.045,.028,.03])}
+ for(const a of[-1.05,1.05])for(const b of[-.44,.44])L.push([B,'#d8dcdf',a,1.7,b,.045,1.3,.045]);for(let i=0;i<9;i++)L.push([B,i%2?'#f6f0e2':'#c8322b',-1.2+i*.3,2.4,0,.3,.07,1.6],[B,i%2?'#f6f0e2':'#c8322b',-1.2+i*.3,2.28,.79,.3,.2,.03]);
+ for(const a of[-.72,.72])for(const b of[-.5,.5])L.push([C,'#1d1e21',a,.33,b,.33,.07,.33,1.57],[C,'#c9ced2',a,.33,b*1.05,.2,.07,.2,1.57]);for(let i=0;i<5;i++)L.push([C,'#f7f5ee',1.32,.99+i*.03,.12,.13,.025,.13]);for(let i=0;i<4;i++)L.push([C,'#eef3f5',1.22+i*.08,1.04,-.2,.035,.13,.035]);
+ const g=new THREE.Group(),m=new THREE.Mesh(merge(L),std({roughness:.55}));m.castShadow=m.receiveShadow=true;g.add(m);const gl=new THREE.Mesh(new THREE.BoxGeometry(2.06,.55,.86),new THREE.MeshStandardMaterial({color:'#cfe6ee',transparent:true,opacity:.18,roughness:.05,depthWrite:false}));gl.position.y=1.37;g.add(gl);
+ const t=canvasTex(1024,170,c=>signCanvas(c,0,0,1024,170,'BAJAR PİLAV','bim')),sm=std({vertexColors:false,map:t,emissive:'#fff',emissiveMap:t,emissiveIntensity:.35,roughness:.4});for(const[w,h,X,Y,Z,r]of[[2.5,.42,0,2.68,.5,0],[2.5,.42,0,2.68,-.5,Math.PI],[1.9,.32,0,.74,.482,0],[1.9,.32,0,.74,-.482,Math.PI]]){const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),sm);s.position.set(X,Y,Z);s.rotation.y=r;g.add(s)}const k=new THREE.Mesh(new THREE.BoxGeometry(2.56,.48,.96),lam('#5a1512'));k.position.y=2.68;g.add(k);
+ g.position.set(P.x,y,P.z);g.rotation.y=Math.PI;scene.add(g);
+ P.usta=new Guy(guyParts({skin:SKIN[1],top:'#f4f2ea',bottom:'#2f3a4d',must:1,cap:'#f4f2ea',hair:'#1f140e',belly:1}));P.usta.g.position.set(P.x,y,P.z+1.05);P.usta.g.rotation.y=Math.PI;scene.add(P.usta.g);
+ for(let i=0;i<(TOUCH?8:11);i++){const c=new Guy(NPCV[(i*5+2)%16],.95+(i%4)*.03);scene.add(c.g);P.q.push({c,s:i,x:yan(i),z:slotZ(i),yaw:0,w:null})}LIFE.push(pilavTick)}
+// baştaki alıp en arkaya geçer; oyuncu sıradaysa onun da yeri bir azalır
+function siraIlerle(){const P=PIL,me=G.sira,n=P.q.length+(me?1:0);for(const o of P.q){o.s--;if(o.s<0){o.s=n-1;o.w=[[P.x+1.5,P.z-1.6],[P.x+1.5,slotZ(n-1)-.6]]}}if(me)me.s--}
+function pilavTick(dt){const P=PIL,d=Math.hypot(G.x-P.x,G.z-P.z),v=d<95;P.usta.g.visible=v;for(const o of P.q)o.c.g.visible=v;if(!v){G.sira=null;return}
+ P.usta.idle(dt);P.usta.set({...P.usta.p,aRx:-1.25+Math.sin(P.usta.t*5)*.25,eR:-.7,aLx:-.9,eL:-.6,rx:.12},.6);if(d<45&&Math.random()<dt*2.2)puff(P.x+rnd(-.2,.2),H(P.x,P.z)+1.6,P.z+rnd(-.2,.2),1,'#f4f1ea');
+ if(!sayOpen&&(P.t-=dt)<=0){P.t=G.sira?1.15:rnd(5,9);siraIlerle()}
+ for(const o of P.q){const w=o.w&&o.w[0],tx=w?w[0]:yan(o.s),tz=w?w[1]:slotZ(o.s),dx=tx-o.x,dz=tz-o.z,l=Math.hypot(dx,dz);if(l>.06){const s=Math.min(l,(o.w?2.6:1.3)*dt);o.x+=dx/l*s;o.z+=dz/l*s;o.yaw+=angD(Math.atan2(dx,dz),o.yaw)*Math.min(1,dt*9);o.c.walk(dt,o.w?2.6:1.3)}else{if(w){o.w.shift();if(!o.w.length)o.w=null}o.yaw+=angD(0,o.yaw)*Math.min(1,dt*6);o.c.idle(dt)}
+  o.c.g.position.set(o.x,H(o.x,o.z)+.15,o.z);o.c.g.rotation.y=o.yaw}
+ const me=G.sira;if(me&&!sayOpen){const dx=P.x-G.x,dz=slotZ(me.s)-G.z,l=Math.hypot(dx,dz);me.m=l>.08;if(me.m){const s=Math.min(l,2.2*dt);G.x+=dx/l*s;G.z+=dz/l*s;G.yaw+=angD(Math.atan2(dx,dz),G.yaw)*Math.min(1,dt*9)}else{G.yaw+=angD(0,G.yaw)*Math.min(1,dt*6);if(me.s<=0){G.sira=null;pilavMenu()}}}}
+const pilavMenu=()=>menu('Bajar','Buyur aslanım, sıcak sıcak. Fiyat aynı fiyat, zam yok bizde.',[['Nohutlu pilav',10,()=>feed(100,40,'Nohutlu pilav: 40 saniye yorulmak yok')],['Tavuklu pilav',15,()=>feed(100,70,'Tavuklu pilav: 70 saniye yorulmak yok')],['Tavuklu pilav, ayran, turşu',20,()=>feed(100,110,'Full menü: 110 saniye yorulmak yok')]]);
+function pilav(){const n=PIL.q.length;say('Bajar','Pilav 10 liradan başlıyor aslanım, ama sıra var: '+n+' kişi.',[['Sıraya gir',()=>{G.sira={s:n,m:0};G.dancing=false;PIL.t=2.2;toast('Sıradasın. Vazgeçersen yürü git')}],['Araya kaynak yap',()=>{give(-5);SES.bad();toast('Kuyruk: "Hooop, sıra var birader!" -5 respect','r');pilavMenu()}],['Bu sıra bitmez, kalsın']])}
+
+// ---- Barış: uyarı verir, "Koal! Koal!" diye kovalar. 18 sn dayan, uzaklaş, bir mekâna gir ya da tokatla: kurtulursun
+let BAR=null,BGEO,KOAL,IZ=[];
+const kovala=()=>BAR&&!BAR.gone&&BAR.st=='baris';
+function barisUyari(t){const e=$('baris');e.classList.toggle('a',!!t);if(t&&e.textContent!=t)e.textContent=t}
+function barisBitti(t,r,c){if(BAR&&BAR.st=='baris')BAR.st='walk';G.bt=rnd(60,90);IZ=[];barisUyari('');if(KOAL)KOAL.visible=false;if(r)give(r);if(t)toast(t,c)}
+const duz=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),n=Math.ceil(l/.8);for(let i=1;i<n;i++)if(blocked(lerp(ax,bx,i/n),0,lerp(az,bz,i/n)))return false;return true};
+function barisTick(dt){if(G.bt===undefined)G.bt=40;if(kovala()){barisUyari(sayOpen?'':'Barış geliyor: '+Math.round(Math.hypot(BAR.x-G.x,BAR.z-G.z))+' m, kaç!');return}
+ if(KOAL&&KOAL.visible){KOAL.visible=false}if($('baris').classList.contains('a'))barisUyari('');if((G.bt-=dt)>0||sayOpen||zam||G.charge>=0)return;
+ BGEO=BGEO||guyParts({skin:SKIN[0],top:'#22252b',bottom:'#5b6f8c',hair:'#2a1d15',beard:1,short:1,shoes:'#f2f2ee'});
+ let yer=null;for(let k=0;k<80&&!yer;k++){const a=k<50?G.yaw+rnd(-1.1,1.1):rnd(TAU),r=rnd(15,20),x=G.x+Math.sin(a)*r,z=G.z+Math.cos(a)*r;if(H(x,z)>1&&!blocked(x,0,z)&&duz(x,z,G.x,G.z))yer=[x,z]}if(!yer){G.bt=5;return}
+ if(BAR&&!BAR.gone)rmNpc(BAR);const c=new Guy(BGEO,1.02);scene.add(c.g);BAR={c,x:yer[0],z:yer[1],y:H(...yer),yaw:Math.atan2(G.x-yer[0],G.z-yer[1]),st:'baris',t:0,s:0,v:1.4,o:1.3,fem:0,laf:1};npcs.push(BAR);IZ=[];
+ if(!KOAL){KOAL=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(512,200,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#1c1d22';g.lineWidth=9;g.beginPath();g.roundRect(10,10,492,140,34);g.fill();g.stroke();g.beginPath();g.moveTo(215,146);g.lineTo(250,192);g.lineTo(285,146);g.fill();g.stroke();g.fillRect(218,138,64,12);g.fillStyle='#c8322b';g.font='800 92px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('KOAL! KOAL!',256,86)}),transparent:true,depthTest:false}));KOAL.scale.set(1.9,.74,1);KOAL.renderOrder=9;scene.add(KOAL)}
+ G.auto=null;SES.tone(660,.14,'square',.16);SES.tone(660,.14,'square',.16,0,.2);SES.tone(880,.26,'square',.16,0,.4);toast('Dikkat, Barış seni gördü! 18 saniye kaç ya da bir mekâna gir','r')}
+function barisGel(n,dt,d){if(sayOpen||zam){n.c.idle(dt);KOAL.visible=false;return}n.t+=dt;const k=KOAL;
+ // önce bir saniye seni gösterip bağırır, sonra koşar
+ if((n.s-=dt)<0){n.s=1.15;SES.tone(300,.13,'sawtooth',.13,380);SES.tone(420,.22,'sawtooth',.13,260,.15)}k.visible=true;const z=1+.1*Math.sin(n.t*11);k.scale.set(1.9*z,.74*z,1);k.position.set(n.x,H(n.x,n.z)+2.55,n.z);
+ if(n.t<1.1){n.yaw=Math.atan2(G.x-n.x,G.z-n.z);n.c.idle(dt);n.c.set({...n.c.p,aRx:-1.5,eR:0,aLz:.5},.5);return}
+ if(d<1.15&&G.charge<0&&!(G.tok>0)){barisBitti();return barisIste(n)}
+ if(n.t>19)return barisBitti('Kurtuldun! Barış nefes nefese kaldı: +10 respect',10,'g');if(d>36)return barisBitti('Barış izini kaybetti: +10 respect',10,'g');
+ const b=IZ.at(-1);if(!b||Math.hypot(b[0]-G.x,b[1]-G.z)>.7)IZ.push([G.x,G.z]);if((n.g=(n.g||0)-dt)<0){n.g=.2;if(duz(n.x,n.z,G.x,G.z))IZ=[[G.x,G.z]]}while(IZ.length>1&&Math.hypot(IZ[0][0]-n.x,IZ[0][1]-n.z)<.6)IZ.shift();
+ const w=IZ.length>1?IZ[0]:[G.x,G.z],dx=w[0]-n.x,dz=w[1]-n.z,l=Math.hypot(dx,dz)||1,v=4.9+.5*Math.sin(n.t*.9),s=Math.min(l,v*dt),o={x:n.x+dx/l*s,z:n.z+dz/l*s};collide(o,.28);n.x=o.x;n.z=o.z;n.yaw+=angD(Math.atan2(dx,dz),n.yaw)*Math.min(1,dt*10);n.c.walk(dt,v);n.c.set({...n.c.p,aRx:-1.55+Math.sin(n.t*9)*.15,eR:-.1},.8)}
+function barisIste(n){G.auto=null;G.sira=null;n.st='konus';n.t=0;const b=S0.baris||0,al=()=>{const m=Math.min(50,S0.p);if(!m){toast('Barış: "Sende de yokmuş kanka, sonra koallarım."');return}S0.baris=(S0.baris||0)+m;give(0,-m);SES.bad();toast('Barış '+m+' ₺ koalladı. Bugüne kadar: '+S0.baris+' ₺','r')};
+ say('Barış','Kanka 50 lira koalliyorum.',[['Al kanka, koalla',al],[b?'Öncekiler ne oldu?':'Neyi koallıyorsun?',()=>say('Barış',b?'Onları da koalladım kanka, '+b+' lira oldu. Hepsi aklımda. Şu 50\'yi de koalliyorum.':'50 lirayı kanka, 50 lirayı. Koalliyorum işte.',[['Koalla, ne yapayım',al]])],['Param yok kanka',()=>say('Barış',S0.p?'Cebinden ses geliyor kanka. Koalladım bile.':'Olsun kanka, sonra koallarım.',[['Eyvallah Barış',al]])]])}
