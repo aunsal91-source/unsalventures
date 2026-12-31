@@ -1,0 +1,16 @@
+// Mutfak: ev yemekleri. Önünde ağır ağır dolaşan Nesibe Teyze'ye selam verilir.
+const NES={i:1,w:0,b:0,k:-1},MUT_LAF=['İyiyim yavrum, sen nasılsın? Dizler tutmuyor da, bu yokuş beni bitirdi. İnerken iyi, çıkarken Allah kerim.','Şükür evladım, bugünü de gördük. Torun Almanya\'dan arayacaktı, hâlâ aramadı. Sen anneni aradın mı?','İyiyim iyiyim. Doktor "yürü" dedi, ben de yürüyorum işte. Mutfak\'ın önünden öbür ucuna, öbür ucundan Mutfak\'a.','Aman ne olsun oğlum, tansiyon bir çıkıyor bir iniyor, aynı bizim sokak gibi. Sen zayıflamışsın, yemek yiyor musun?','İyiyim kuzum. Şu camlara şişe atan bir terbiyesiz varmış, duydun mu? Neyse, sen efendi çocuksun.'],
+ MUT_CVP=[['Allah sağlık versin teyzem','Âmin yavrum, sana da. Hadi üşütme, atletle gezme.'],['Elini öpeyim Nesibe teyze','Sağ ol evladım, çok yaşa. Bayramda da beklerim, harçlığın hazır.'],['Poşetin varsa taşıyayım teyze','Yok kuzum, elim boş. Bir dahakine tüpü sana taşıtırım.']];
+function mutfakMenu(){menu('Mutfak','Hoş geldin, bugün tencereler dolu. Ne koyayım?',[['Mercimek çorbası',40,()=>feed(100,40,'Mercimek: limonu sıktın, içini ısıttı')],['Kuru fasulye, pilav',90,()=>feed(100,90,'Kuru pilav: 90 saniye yorulmak yok')],['Karnıyarık, cacık',110,()=>feed(100,110,'Karnıyarık: 110 saniye yorulmak yok')],['Demli çay',10,()=>feed(100,0,'Çay tavşan kanı, nefesin yerine geldi')]])}
+// ek dükkânlardan kapısında iş yapılanlar
+const EKV={tekelci:['Tombul şişe al',p=>siseMenu(p.n)],mutfak:['Mutfak\'ta yemek ye',()=>mutfakMenu()]};
+function mutfakKur(){const p=EKD.find(p=>p.ek=='mutfak');if(!p)return;const[x,z,nx,nz]=p.a,at=(a,o)=>[x+nx*o+nz*a,z+nz*o-nx*a],ok=(a,o)=>{const[X,Z]=at(a,o);for(const[i,j]of[[0,0],[.35,0],[-.35,0],[0,.35],[0,-.35]])if(blocked(X+i,0,Z+j))return false;return!asfaltta(X,Z)};
+ // kaldırımda kesintisiz yürüyebileceği en uzun hat
+ let E=null;for(let o=1.2;o<4;o+=.2){let a0=null;for(let a=-9;a<=9.01;a+=.3){if(ok(a,o)){a0??=a}if((!ok(a,o)||a>8.8)&&a0!==null){const L=a-.3-a0;if(a0<3&&a-.3>-3&&(!E||L>E.L+.4))E={L,o,a0,a1:a-.3};a0=null}}}
+ if(!E||E.L<1)E={L:0,o:1.8,a0:0,a1:0};NES.E=E;NES.p=[at(E.a0,E.o),at(E.a1,E.o)];[NES.x,NES.z]=NES.p[0];
+ const c=NES.c=new Guy(guyParts({skin:'#edc3a2',top:'#a8506e',bottom:'#4a3a52',hair:'#e6c35c',fem:1,sis:1,belly:1,shoes:'#5a4a44'}),.93);c.g.scale.x*=1.14;c.g.scale.z*=1.14;scene.add(c.g);NES.yaw=0;
+ LIFE.push(dt=>{const d=Math.hypot(G.x-NES.x,G.z-NES.z);c.g.visible=d<95;if(d>95||room)return;NES.b-=dt;const q=NES.p[NES.i],dx=q[0]-NES.x,dz=q[1]-NES.z,l=Math.hypot(dx,dz),dur=d<2.6;
+  if(dur||NES.w>0||l<.05){if(!dur&&NES.w>0)NES.w-=dt;else if(!dur){NES.w=rnd(1.5,4);NES.i^=1}NES.yaw+=angD(dur?Math.atan2(G.x-NES.x,G.z-NES.z):Math.atan2(nx,nz),NES.yaw)*Math.min(1,dt*2.5);c.idle(dt)}
+  else{const s=Math.min(l,.5*dt);NES.x+=dx/l*s;NES.z+=dz/l*s;NES.yaw+=angD(Math.atan2(dx,dz),NES.yaw)*Math.min(1,dt*2.5);c.walk(dt,.5);c.set({...c.p,rz:Math.sin(c.ph)*.07},.5)}
+  c.g.position.set(NES.x,yerY(NES.x,NES.z),NES.z);c.g.rotation.y=NES.yaw})}
+function nesibe(){NES.k=(NES.k+1)%MUT_LAF.length;G.auto=null;NES.yaw=Math.atan2(G.x-NES.x,G.z-NES.z);say('Nesibe Teyze',MUT_LAF[NES.k],MUT_CVP.map(([a,c])=>[a,()=>{if(NES.b<=0){NES.b=60;give(3);toast('Nesibe teyzenin duasını aldın: +3 respect','g')}say('Nesibe Teyze',c,[['Görüşürüz teyzem']],a)}]),'Selam Nesibe teyze, nasılsın, iyi misin?')}

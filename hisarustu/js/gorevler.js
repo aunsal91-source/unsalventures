@@ -1,5 +1,5 @@
 // Görevler, diyaloglar ve mekân etkileşimleri. S0: kayıtlı durum.
-const S0={r:0,p:200,q:{},errand:0,kase:0,simple:0,kasa:0,chat:0,can:3};
+const S0={r:0,p:200,q:{},errand:0,kase:0,simple:0,kasa:0,chat:0,can:3,sise:6};
 try{Object.assign(S0,JSON.parse(localStorage.getItem('hisarustu1')||'{}'))}catch(e){}
 S0.can=Math.max(3,S0.can||0);   // her açılışta en az 3 can
 const save=()=>{try{localStorage.setItem('hisarustu1',JSON.stringify(S0))}catch(e){}};
