@@ -1,5 +1,5 @@
 // Görsel altyapı: dokular, fiziksel malzemeler, son işlem hattı ve kalite seviyeleri
-const TEX={},U={uB:{value:new THREE.Vector4()},uBake:{value:null},uR:{value:46},uT:{value:0},tG:{value:null},tGn:{value:null}};
+const TEX={},U={uB:{value:new THREE.Vector4()},uBake:{value:null},uR:{value:46},uT:{value:0},tG:{value:null},tGn:{value:null},uGece:{value:0}};
 const SUN=new THREE.Vector3(-.8*Math.cos(.63),Math.sin(.63),.6*Math.cos(.63)).normalize();
 async function loadTex(on){const L=new THREE.TextureLoader(),N=['asfalt','parke','kaldirim','cim','toprak','siva','kiremit','tas'].flatMap(n=>[n+'_d',n+'_n']).concat('golge','gok');let k=0;
   await Promise.all(N.map(async n=>{const t=await L.loadAsync('doku/'+n+'.jpg');if(n.endsWith('_d')||n=='gok')t.colorSpace=THREE.SRGBColorSpace;if(n!='gok'&&n!='golge'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TOUCH?4:8}if(n=='golge')t.flipY=false;TEX[n]=t;on(++k/N.length)}));
@@ -7,15 +7,15 @@ async function loadTex(on){const L=new THREE.TextureLoader(),N=['asfalt','parke'
 const NOISE='float fbm(vec2 p){return texture2D(uN,p*.0625).r;}vec4 fb4(vec2 p){return texture2D(uN,p*.0625);}';
 // kendini tekrar eden hazır gürültü dokusu
 {const N=256,d=new Uint8Array(N*N*4),o=[[16,.55],[43,.3],[97,.15]].map(([f,w])=>{const g=new Float32Array(f*f).map(()=>Math.random());return(x,y)=>{x*=f/N;y*=f/N;const i=x|0,j=y|0,s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),G=(a,b)=>g[(b%f)*f+a%f];return w*((G(i,j)*(1-u)+G(i+1,j)*u)*(1-v)+(G(i,j+1)*(1-u)+G(i+1,j+1)*u)*v)}});for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i+=4){d[i]=255*o.reduce((a,f)=>a+f(x,y),0)}for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i+=4)for(const[c,u,v]of[[1,91,37],[2,23,141],[3,177,203]])d[i+c]=d[(((y+v)%N)*N+(x+u)%N)*4];const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.uN={value:t}}
-const MATS=[];
+const MATS=[],LAMBI='uniform sampler2D tLamba;uniform vec2 uLy;vec3 lambaI(vec3 w,vec3 n){if(uGece<.01)return vec3(0.);vec4 l=texture2D(tLamba,(w.xz-uB.xy)/uB.zw);float y=w.y-(l.a*uLy.y+uLy.x);return l.rgb*l.rgb*uGece*3.2*(1.-smoothstep(3.6,8.2,y))*(.45+.55*max(n.y,0.)+.18*(1.-abs(n.y)));}';
 // o.bake: uzak gölge/AO haritası, o.wear: leke ve ton farkı, o.splat: çim karışımı, o.wind: rüzgâr, o.fabric: kumaş dokusu
 function std(o={}){const{bake,wear=0,splat,wind,fabric,...m}=o,{env:_e,...mm}=m,M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,envMapIntensity:.6,...mm});
-  M.onBeforeCompile=s=>{Object.assign(s.uniforms,U);const need=bake||wear||splat;
+  M.onBeforeCompile=s=>{Object.assign(s.uniforms,U);const need=bake||wear||splat||fabric;
     s.vertexShader='uniform float uT;'+(need?'varying vec3 vW;':'')+(fabric?'varying vec3 vO;':'')+(splat?'attribute float aM;varying float vM;':'')+'\n'+s.vertexShader;
     let end='';if(need)end+='vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvW=(modelMatrix*wq).xyz;';if(splat)end+='vM=aM;';if(fabric)end+='vO=position;';
     s.vertexShader=s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n'+end);
     if(wind)s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ip=vec3(0.);\n#ifdef USE_INSTANCING\nip=instanceMatrix[3].xyz;\n#endif\nfloat k=max(0.,position.y+1.8)*.028;transformed.x+=k*(sin(uT*1.3+ip.x*.13)+.45*sin(uT*3.7+position.z*2.3+ip.z))*1.4;transformed.z+=k*cos(uT*1.1+ip.z*.17+position.x*1.7);transformed.y+=.018*sin(uT*5.+position.x*7.+position.z*5.);}');
-    s.fragmentShader='uniform float uT,uR;uniform vec4 uB;uniform sampler2D uBake,tG,tGn,uN'+(splat?',tYol':'')+';'+(need?'varying vec3 vW;':'')+(fabric?'varying vec3 vO;':'')+(splat?'varying float vM;':'')+NOISE+'\n'+s.fragmentShader;
+    s.fragmentShader='uniform float uT,uR,uGece;uniform vec4 uB;uniform sampler2D uBake,tG,tGn,uN'+(splat?',tYol':'')+';'+(need?'varying vec3 vW;':'')+(fabric?'varying vec3 vO;':'')+(splat?'varying float vM;':'')+NOISE+'\n'+(need?LAMBI:'')+'\n'+s.fragmentShader;if(need)s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*lambaI(vW,vec3(0.,.6,0.));');
     if(splat)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`float yolK=0.;{vec2 yq=(vW.xz-uB.xy)/uB.zw;if(yq.x>0.&&yq.x<1.&&yq.y>0.&&yq.y<1.){float pv=smoothstep(118.,136.,texture2D(tYol,yq).g*255.);yolK=pv;}}vec3 g1=texture2D(map,vMapUv).rgb,g2=texture2D(tG,vMapUv*.9).rgb,g3=texture2D(tG,vMapUv*.17).rgb;float gm=smoothstep(.38,.62,vM+(fbm(vW.xz*.35)-.5)*.75+(g1.r-.25)*.5);
       vec3 gr=g2*mix(vec3(.82,.95,.62),vec3(1.12,1.08,.78),fbm(vW.xz*.06))*(.55+g3.g*2.2);gr=mix(vec3(dot(gr,vec3(.35,.5,.15)))*vec3(.92,1.,.62),gr,.55)*vec3(.80,.92,.80);float kuru=smoothstep(.42,.68,fbm(vW.xz*.021+3.));gr=mix(gr,gr*vec3(1.35,1.12,.85),kuru*.6)*(.7+.6*fbm(vW.xz*.19));diffuseColor.rgb*=mix(mix(g1*1.55,gr*1.15,gm),vec3(.17,.165,.155)*(.7+.6*fbm(vW.xz*.5)),yolK);`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n');
     if(wear)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n{float a=fbm(vW.xz*.11+vW.y*.09),b=fbm(vW.xz*.9+vW.y*.7);diffuseColor.rgb*=1.+${wear.toFixed(2)}*((a-.5)*1.1+(b-.5)*.6);}`);
@@ -25,9 +25,9 @@ function std(o={}){const{bake,wear=0,splat,wind,fabric,...m}=o,{env:_e,...mm}=m,
   M.customProgramCacheKey=()=>[bake,wear,splat,wind,fabric].join();return M}
 
 function setupLight(scene){const p=new THREE.PMREMGenerator(ren);U.env=p.fromEquirectangular(ortamDoku()).texture;p.dispose();
-  {const g=new THREE.SphereGeometry(3000,40,24),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,1-u.getX(i));const sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:TEX.gok,side:THREE.BackSide,fog:false,depthWrite:false,color:new THREE.Color(1.25,1.25,1.25)}));sky.renderOrder=20;sky.frustumCulled=false;scene.add(sky);sky.onBeforeRender=(r,s,c)=>{sky.matrixWorld.setPosition(c.position);sky.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse,sky.matrixWorld)};sky.matrixAutoUpdate=false}
+  {const g=new THREE.SphereGeometry(3000,40,24),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,1-u.getX(i));const sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:TEX.gok,side:THREE.BackSide,fog:false,depthWrite:false,color:new THREE.Color(1.25,1.25,1.25)}));sky.renderOrder=20;ZMN.sky=sky;sky.frustumCulled=false;scene.add(sky);sky.onBeforeRender=(r,s,c)=>{sky.matrixWorld.setPosition(c.position);sky.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse,sky.matrixWorld)};sky.matrixAutoUpdate=false}
   scene.fog=new THREE.Fog('#c3d2cf',90,2300);U.uB.value.set(W.x0,W.z0,(W.nx-1)*W.step,(W.nz-1)*W.step);
-  scene.add(new THREE.HemisphereLight('#bcd6f0','#c4ad8c',2.5));sun=new THREE.DirectionalLight('#ffd9a0',4.1);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2.2;const c=sun.shadow.camera;c.near=1;c.far=330}
+  scene.add(ZMN.hemi=new THREE.HemisphereLight('#bcd6f0','#c4ad8c',2.5));sun=new THREE.DirectionalLight('#ffd9a0',4.1);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2.2;const c=sun.shadow.camera;c.near=1;c.far=330}
 function sunTo(){const c=sun.shadow.camera,k=(c.right-c.left)/sun.shadow.mapSize.x*4;const x=Math.round(G.x/k)*k,z=Math.round(G.z/k)*k,y=Math.round(G.y);sun.target.position.set(x,y,z);sun.position.set(x+SUN.x*150,y+SUN.y*150,z+SUN.z*150)}
 
 // --- son işlem: SSAO, ışıma, renk düzenleme
@@ -52,12 +52,15 @@ const FX={on:false,ao:false};
  const white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);white.needsUpdate=true;FX.white=white;
  FX.size=(w,h)=>{for(const k of['m','a1','a2',...(FX.bl?['x']:[])])FX[k]?.dispose?.();FX.bl?.forEach(r=>r.dispose());FX.m?.depthTexture?.dispose();if(!FX.on)return;ren.extensions.get('EXT_color_buffer_float');const o={type:THREE.HalfFloatType,...(ren.capabilities.isWebGL2&&ren.extensions.has('EXT_color_buffer_float')?{format:'RGB',internalFormat:'R11F_G11F_B10F'}:{})};FX.w=w;FX.h=h;FX.m=new THREE.WebGLRenderTarget(w,h,{...o,samples:FX.msaa});if(FX.ao)FX.m.depthTexture=new THREE.DepthTexture(w,h);const a={depthBuffer:false};FX.a1=new THREE.WebGLRenderTarget(w>>1,h>>1,a);FX.a2=new THREE.WebGLRenderTarget(w>>1,h>>1,a);FX.bl=[1,2,3,4,5].map(i=>new THREE.WebGLRenderTarget(Math.max(1,w>>i),Math.max(1,h>>i),{...o,...a}))};
  const pass=(m,t)=>{FX.q.material=m;ren.setRenderTarget(t);ren.render(FX.s,FX.cam)};
- FX.render=(sahne,cam)=>{const scene=sahne;if(scene==window.SEHIR){cam.updateMatrixWorld();gorusTick(cam)}FX.f=(FX.f||0)+1;ren.shadowMap.autoUpdate=false;if(FX.last!=scene||FX.f%(Q.lv==2?2:4)==0)ren.shadowMap.needsUpdate=true;FX.last=scene;if(!FX.on){ren.setRenderTarget(null);ren.render(scene,cam);return}
+ FX.render=(sahne,cam)=>{const scene=sahne;if(scene==window.SEHIR){dondur(scene,cam);cam.updateMatrixWorld();gorusTick(cam)}FX.f=(FX.f||0)+1;ren.shadowMap.autoUpdate=false;if(FX.last!=scene||FX.f%(Q.lv==2?2:4)==0)ren.shadowMap.needsUpdate=true;FX.last=scene;if(!FX.on){ren.setRenderTarget(null);ren.render(scene,cam);return}
   ren.setRenderTarget(FX.m);ren.render(scene,cam);FX.info={c:ren.info.render.calls,t:ren.info.render.triangles};const ac=ren.autoClear;
   if(FX.ao){const u=FX.mAO.uniforms;u.d.value=FX.m.depthTexture;u.ip.value.copy(cam.projectionMatrixInverse);u.px.value.set(1/FX.w,1/FX.h);u.pr.value=cam.projectionMatrix.elements[5]*.5;pass(FX.mAO,FX.a1);const b=FX.mBl.uniforms;b.t.value=FX.a1.texture;b.d.value=FX.m.depthTexture;b.px.value.set(2/FX.w,2/FX.h);pass(FX.mBl,FX.a2)}
   let src=FX.m;FX.bl.forEach((r,i)=>{const u=FX.mDn.uniforms;u.t.value=src.texture;u.px.value.set(1/src.width,1/src.height);u.th.value=i?0:1.05;pass(FX.mDn,r);src=r});ren.autoClear=false;for(let i=FX.bl.length-1;i>0;i--){const u=FX.mUp.uniforms;u.t.value=FX.bl[i].texture;u.px.value.set(1/FX.bl[i].width,1/FX.bl[i].height);pass(FX.mUp,FX.bl[i-1])}ren.autoClear=ac;
   const u=FX.mC.uniforms;u.t.value=FX.m.texture;u.b.value=FX.bl[0].texture;u.a.value=FX.ao?FX.a2.texture:FX.white;u.aoK.value=FX.ao?.72:0;u.T.value=performance.now()%977;pass(FX.mC,null)}}
 
+// kıpırdamayan nesnelerin ve arkada kalan insanların matrisi her karede yeniden hesaplanmaz
+let _dn=0;function dondur(s,cam){if(_dn!=s.children.length){_dn=s.children.length;for(const o of s.children)if((o.isInstancedMesh||o.isMesh&&!o.matrixAutoUpdate)&&o.matrixWorldAutoUpdate&&!o.children.length){o.updateMatrixWorld(true);o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false}}
+  const e=cam.matrixWorld.elements,x=cam.position.x,z=cam.position.z;for(const n of npcs){const g=n.c.g,d=(g.position.x-x)*-e[8]+(g.position.z-z)*-e[10];g.matrixWorldAutoUpdate=g.visible&&d>-9}for(const c of TRAF)c.g.matrixWorldAutoUpdate=c.g.visible}
 // --- kalite: 0 düşük, 1 orta, 2 yüksek; otomatik modda akıcılığa göre değişir
 const Q={n:0,s:0,mode:'oto',lv:TOUCH?1:2,wait:0};try{Q.mode=localStorage.getItem('hb_grafik')||'oto'}catch(e){}
 const LV=[{pr:1,sh:1024,r:30,on:false,ao:false,ms:0},{pr:1.35,sh:1536,r:38,on:true,ao:false,ms:2},{pr:1.6,sh:3072,r:56,on:true,ao:true,ms:4}];
@@ -67,4 +70,4 @@ function setQ(m){Q.mode=m;Q.dur=Q.pf=Q.at=0;Q.k=1;Q.lv=m=='oto'?(TOUCH||ZAYIF()?
 function kalite(raw){if(Q.mode!='oto'||Q.dur||raw>.3||document.hidden||room){Q.n=Q.s=0;return}Q.n++;Q.s+=raw;if(Q.s<2.5)return;const f=Q.n/Q.s;Q.fps=f;Q.n=Q.s=0;if(Q.at){Q.at=0;return}
   // düşürmek işe yaramadıysa geri al ve öyle kal
   if(Q.pf&&f<Q.pf*1.03){[Q.lv,Q.k]=Q.on_;Q.dur=1;applyQ();return}
-  if(f<46){Q.pf=f;Q.on_=[Q.lv,Q.k||1];if((Q.k||1)>.8)Q.k=f<32?.72:(Q.k||1)*.86;else if(Q.lv>0){Q.lv--;Q.k=Q.lv?1:.85}else{Q.dur=1;return}Q.at=1;applyQ()}else Q.pf=0}
+  if(f<46){Q.pf=f;Q.on_=[Q.lv,Q.k||1];if((Q.k||1)>(Q.lv||f>=30?.8:.65))Q.k=f<32?.72:(Q.k||1)*.86;else if(Q.lv>0){Q.lv--;Q.k=Q.lv?1:.85}else{Q.dur=1;return}Q.at=1;applyQ()}else Q.pf=0}

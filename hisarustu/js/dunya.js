@@ -23,7 +23,9 @@ class Heap{
 }
 // uzaktaki ince detay çizilmez
 const FAR=[];function uzak(m,d){const s=m.boundingSphere||(m.geometry.computeBoundingSphere(),m.geometry.boundingSphere);if(s.center.x+s.radius<560)FAR.push({m,x:s.center.x,z:s.center.z,d:d+s.radius,b:s.radius})}
-let _fx=1e9,_fz=0,_fn=0;function farTick(x,z){if(Math.hypot(x-_fx,z-_fz)<8)return;_fn++;_fx=x;_fz=z;for(const f of FAR)f.m.visible=Math.hypot(f.x-x,f.z-z)-f.b<(f.d-f.b)*GK();for(const f of LODS)f(x,z)}
+let _fx=1e9,_fz=0,_fn=0;function farTick(x,z){if(Math.hypot(x-_fx,z-_fz)<8)return;_fn++;_fx=x;_fz=z;const now=performance.now();for(const f of FAR){const D=Math.hypot(f.x-x,f.z-z)-f.b,v=f.m.visible=D<(f.d-f.b)*GK();
+  // uzakta kalan parça ekran kartından atılır, yaklaşınca yeniden yüklenir
+  if(v){f.t=0}else if(D>f.d+90){if(!f.t)f.t=now;else if(f.t>0&&now-f.t>9000){f.m.geometry.dispose();f.t=-1}}}for(const f of LODS)f(x,z)}
 // yakında ayrıntılı, uzakta sade örnekler: I=[{m,c,x,z}]
 const LODS=[];function lod(scene,I,near,far,R,cap,cell,colored,dist){const Z=new THREE.Matrix4().makeScale(0,0,0),by=new Map();I.forEach(q=>{const k=Math.floor(q.x/cell)+','+Math.floor(q.z/cell);by.has(k)?by.get(k).push(q):by.set(k,[q])});
   for(const L of by.values()){const M=far.map(([g,mt])=>new THREE.InstancedMesh(g,mt,L.length));L.forEach((q,i)=>{q.M=M;q.i=i;M.forEach((o,k)=>{o.setMatrixAt(i,q.m);if(colored[k])o.setColorAt(i,q.c)})});M.forEach(o=>{o.computeBoundingSphere();o.castShadow=false;o.receiveShadow=true;scene.add(o);if(dist)uzak(o,dist)})}
@@ -152,7 +154,7 @@ function buildWorld(scene){
   {const h=new Heap(),q=(x,y,z,w,t,c)=>panel(h,x,y,z,0,1,w,t,col(c));q(60,50,60,1.62,1.72,'#efe8da');q(60,50,60.01,1.25,1.35,'#4a2f1c');q(60,50.25,60.012,.9,.5,'#8a5a30');q(60.2,50.3,60.014,.3,.36,'#c9944e');q(60,49.6,60.015,1.25,.5,'#38231a');kutu(h,60,49.12,60.1,0,1,1.8,.09,.3,col('#ddd4c3'));for(const s of[-1,1])for(let i=0;i<5;i++)q(60+s*(.6-i*.075),50,60.03+(i%2)*.04,.09,1.35,i%2?'#f0d9a8':'#d9b87e');
    const a=h.at(60,60);for(const s of[-1,1]){const x=60+s*.66,e=60+s*1.08,d=60.56;h.quad(a,[[x,49.33,60.02],[e,49.33,d],[e,50.67,d],[x,50.67,60.02]],[0,0,1],null,col('#8fb3c4'));const fr=(y,t)=>h.quad(a,[[x,y,60.03],[e,y,d+.01],[e,y+t,d+.01],[x,y+t,60.03]],[0,0,1],null,col('#f7f3ea'));fr(49.33,.08);fr(50.59,.08);fr(50,.04);kutu(h,e,50,d,0,1,.07,1.34,.05,col('#f7f3ea'))}
    const g=geoFrom(a.p,a.n,a.c);g.translate(-60,-50,-60);winMesh=new THREE.InstancedMesh(g,std({side:THREE.DoubleSide,roughness:.5,emissive:'#5a3512',emissiveIntensity:.35}),W.wins.length);winMesh.frustumCulled=false;winMesh.castShadow=true;W.wins=W.wins.map((w,i)=>({x:w[0],y:w[1],z:w[2],nx:w[3],nz:w[4],i,open:true,t:0}));W.wins.forEach(w=>setWin(w,true));scene.add(winMesh)}
-  seed=1551888942;trees(scene);cars(scene);bogaz(scene);canlilar(scene)}
+  seed=1551888942;trees(scene);cars(scene);bogaz(scene);canlilar(scene);mahalle(scene)}
 const RM=new Heap(),glow=new Heap();const _pd=new Set();function NET_DUP(x,z){const k=Math.round(x/9)+','+Math.round(z/9);if(_pd.has(k))return true;_pd.add(k);return false}
 
 

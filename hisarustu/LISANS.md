@@ -20,10 +20,15 @@ All assets allow commercial use. CC BY 4.0 items need the credit shown in `oyun/
 | hatchback | 1991 Honda Civic EG6 | rifdanzz | https://sketchfab.com/3d-models/model-f81da34570b145deb463fa091604d251 |
 | scooter | Old Scooter | Nadia Ribitis | https://sketchfab.com/3d-models/model-5e9b5072b2224ba982366490ad5f31d9 |
 | dumpster | Trash can | bazz4r | https://sketchfab.com/3d-models/model-3836ff67877248c2a820e6a969984aac |
+| sedan (Şahin class) | Vaz 2107 gai | kuwalol93 | https://sketchfab.com/3d-models/vaz-2107-gai-040d548a18b44fceb518b1b57a62aebd |
+| city bus | Generic Town Bus | own.guest | https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd |
+| minibus | Etalon A079 bus low poly easy stylised | Vanya Dzhus | https://sketchfab.com/3d-models/etalon-a079-bus-low-poly-easy-stylised-a1a4bc64ec224ba18208829f36a8d47d |
+| delivery scooter | Gulli Bulli Scooter, Vespa Low poly | noorulhasanhazaribagh4 | https://sketchfab.com/3d-models/gulli-bulli-scooter-vespa-low-poly-cebde8a7dd0a4f82bba900c8dcd3f7fe |
+| street dog | Riley | 3D Resource | https://sketchfab.com/3d-models/riley-8aedf051c5714409a1171ceed6543644 |
 
 ## CC0
 
 - Poly Haven: asphalt, cobble, pavement, plaster, brick, stone, roof tile, grass and soil textures
 - Poly Haven: comfy_cafe, decor_shop, gear_store, billiard_hall, lythwood_lounge, hotel_room, kiara_interior, combination_room and sky HDRIs
-- Poly Haven: exterior_aircon_unit, planter_box_01, covered_car, island_tree_02, tree_small_02 models
+- Poly Haven: exterior_aircon_unit, planter_box_01, covered_car, island_tree_02, tree_small_02, plastic_monobloc_chair_01, outdoor_table_chair_set_01, plastic_crate_02, wooden_crate_01, trashbag, small_lpg_tank, utility_box_01, utility_box_02, power_box_01, cardboard_box_01, food_apple_01, food_pears_asian_01, food_pomegranate_01, food_lime_01, sweet_potato models
 - ambientCG: Asphalt031, AsphaltDamageSet001, AsphaltDamageSet002, ManholeCover004, ManholeCover009, Grate002, PaintedPlaster017
