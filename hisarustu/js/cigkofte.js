@@ -5,9 +5,13 @@ Object.assign(KOV,{cigkofte:{ad:'Çiğköfteci',tam:'Damga çiğköftecisi',balo
 function cigKur(){const p=EKD.find(p=>p.ek=='cigkofte');if(!p)return;const[x,z,nx,nz]=p.a,K=KOV.cigkofte;CIG.p=p;
  const at=(a,o)=>[x+nx*o+nz*a,z+nz*o-nx*a];let yer=at(0,1.3);for(const[a,o]of[[1.3,.75],[-1.3,.75],[1,.95],[-1,.95],[0,1.3],[.6,1.3],[-.6,1.3],[0,1.8],[1.2,1.6],[-1.2,1.6],[0,2.4]]){const q=at(a,o);if(!blocked(q[0],0,q[1])){yer=q;break}}
  const c=new Guy(K.geo||=guyParts(K.o()),K.boy);c.g.scale.x*=K.en;c.g.scale.z*=K.en;K.ek(c);c.g.position.set(yer[0],yerY(...yer),yer[1]);c.g.rotation.y=Math.atan2(nx,nz);scene.add(c.g);CIG.c=c;CIG.x=yer[0];CIG.z=yer[1];CIG.a=Math.atan2(nx,nz)}
+// Damga'nın çevresinden ayrılmaz: bu kadar metreden sonra kovalamayı bırakıp tezgâha döner
+const CIG_R=24;
+function cigDon(n,dt){n.dn=(n.dn||0)+dt;let dx=CIG.x-n.x,dz=CIG.z-n.z;const l=Math.hypot(dx,dz);if(l<.8||n.dn>20)return rmNpc(n);n.c.g.visible=true;if(n.dol>0){n.dol-=dt;const c=Math.cos(1.75),q=Math.sin(1.75)*n.ta,a=dx*c-dz*q;dz=dx*q+dz*c;dx=a}
+ const s=Math.min(l,3.6*dt),o={x:n.x+dx/l*s,z:n.z+dz/l*s};collide(o,.28);if(!(n.dol>0)){n.tk2=Math.hypot(CIG.x-o.x,CIG.z-o.z)>l-s*.35?(n.tk2||0)+dt:0;if(n.tk2>.25){n.tk2=0;n.tn=(n.tn||0)+1;n.ta=n.tn%2?1:-1;n.dol=.35+.22*Math.min(n.tn,6)}}n.x=o.x;n.z=o.z;n.yaw+=angD(Math.atan2(dx,dz),n.yaw)*Math.min(1,dt*8);n.c.walk(dt,3.6)}
 // true: ağız dolu, yürünmez
 function cigTick(dt){CIG.bek-=dt;const c=CIG.c;
- if(c&&!room){const d=Math.hypot(G.x-CIG.x,G.z-CIG.z),yok=BAR&&!BAR.gone&&BAR.kim=='cigkofte'&&(BAR.st=='baris'||BAR.st=='konus'||Math.hypot(BAR.x-CIG.x,BAR.z-CIG.z)<45);c.g.visible=d<90&&!yok;
+ if(c&&!room){const d=Math.hypot(G.x-CIG.x,G.z-CIG.z),yok=BAR&&!BAR.gone&&BAR.kim=='cigkofte';c.g.visible=d<90&&!yok;
   if(c.g.visible){c.idle(dt);c.set({...c.p,aRx:-1.35+.25*Math.sin(c.t*3),eR:-.5},.5);c.g.rotation.y+=angD(d<22?Math.atan2(G.x-CIG.x,G.z-CIG.z):CIG.a,c.g.rotation.y)*Math.min(1,dt*5);
    if(d<17&&CIG.bek<=0&&G.mode=='out'&&!kovala()&&!FET&&!CIG.ye&&G.bt<1e6&&!sayOpen&&!zam&&!G.sean&&!(G.charge>=0)&&duz(CIG.x,CIG.z,G.x,G.z)){G.kimZ='cigkofte';G.cigYer=[CIG.x,CIG.z];G.bt=0}}}
  if(CIG.ye>0){const o=CIG.ye;CIG.ye-=dt;if(Math.floor(o/.45)!=Math.floor(CIG.ye/.45)){SES.tone(190,.07,'sawtooth',.07,110);puff(G.x+Math.sin(G.yaw)*.3,G.y+1.5,G.z+Math.cos(G.yaw)*.3,1,CIG.kir)}

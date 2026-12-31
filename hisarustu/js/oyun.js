@@ -98,6 +98,7 @@ function npcTick(dt){
     else if(n.st=='fight'){n.p=(n.p||rnd(9))+dt*7;const s=Math.sin(n.p+n.ba*3),r=1+.25*Math.sin(n.p*.6);n.x=n.f.x+Math.cos(n.ba+n.p*.03)*r;n.z=n.f.z+Math.sin(n.ba+n.p*.03)*r;n.yaw=Math.atan2(n.f.x-n.x,n.f.z-n.z);n.c.set({y:-.08,rx:.2+s*.12,aLx:-1.4-Math.max(0,s)*.5,aRx:-1.4-Math.max(0,-s)*.5,eL:-1.7+Math.max(0,s)*1.6,eR:-1.7+Math.max(0,-s)*1.6,lLx:-.4,lRx:.35,kL:.5,kR:.4,ry:s*.35},Math.min(1,dt*14))}
     else if(n.st=='watch'){n.t-=dt;n.yaw+=angD(Math.atan2(dx,dz),n.yaw)*Math.min(1,dt*5);n.c.dance(dt,G.dn);if(n.t<=0||!G.dancing||d>13)n.st='walk'}
     else if(n.st=='baris')barisGel(n,dt,d);
+    else if(n.kim=='cigkofte'&&(n.st=='walk'||n.st=='flee')){cigDon(n,dt);if(n.gone)continue}
     else if(n.st=='konus'){n.yaw+=angD(Math.atan2(dx,dz),n.yaw)*Math.min(1,dt*8);n.c.idle(dt);if(n.tk>0){n.tk-=dt;const q=1-n.tk/.5;n.c.set({aRx:-1.45,aRz:-1.3+q*2,eR:-.2,ry:-.5+q*1.1},.7)}else if(!sayOpen&&(n.t+=dt)>.3){n.t=0;n.st='walk'}}
     else if(n.st=='happy'){n.t-=dt;n.c.dance(dt,n.dn);if(n.t<=0)n.st='walk'}
     else{const flee=n.st=='flee',v=flee?4.5:n.v;if(flee){n.t-=dt;if(n.t<0)n.st='walk'}if(n.a===undefined){n.a=nearNode(n.x,n.z);n.b=pick(NET.n[n.a].e)[0]}
@@ -142,7 +143,7 @@ function roomTick(dt){room.update(dt,G);act=null;if(G.ear)return kulakTick(dt);c
 // --- etkileşim
 function use(){if(sayOpen||zam||G.sean||G.mode=='menu')return;if(act?.f)act.f()}
 function outAct(){act=null;if(G.sira)return;if(npcs.some(q=>q.f&&q.st=='fight'&&Math.hypot(q.x-G.x,q.z-G.z)<1.8)){act={t:'Tokatla ayır',f:tokatAt};return}let b=2.8;for(const p of W.pois){if(!p.id)continue;const d=Math.hypot(p.a[0]+p.a[2]*1.2-G.x,p.a[1]+p.a[3]*1.2-G.z);if(d<b){b=d;const v=VENUE[p.id];act={t:p.id=='simple'?(S0.simple?'Simple\'a gir, kasayı al':'Boş dükkâna bak'):v[0],f:v[1]}}}
-  for(const p of EKD){const v=EKV[p.ek];if(!v)continue;const d=Math.hypot(p.a[0]+p.a[2]*1.2-G.x,p.a[1]+p.a[3]*1.2-G.z);if(d<b){b=d;act={t:v[0],f:()=>v[1](p)}}}
+  for(const p of EKD){const v=EKV[p.ek];if(!v)continue;const w=p.gen?p.a[4]/2-.6:0,k=w?clamp((G.x-p.a[0])*p.a[3]-(G.z-p.a[1])*p.a[2],-w,w):0,d=Math.hypot(p.a[0]+p.a[2]*1.2+p.a[3]*k-G.x,p.a[1]+p.a[3]*1.2-p.a[2]*k-G.z);if(d<b){b=d;act={t:v[0],f:()=>v[1](p)}}}
   if(NES.c){const d=Math.hypot(NES.x-G.x,NES.z-G.z);if(d<Math.min(b,2.4))act={t:'Nesibe teyzeye selam ver',f:nesibe}}
   if(!act&&!G.dancing&&!G.auto){let n=null,bd=2.4;for(const q of npcs){if(!q.fem||q.f||q.laf||q.st!='walk')continue;const d=Math.hypot(q.x-G.x,q.z-G.z);if(d<bd){bd=d;n=q}}if(n)act={t:'Laf at',f:()=>lafAt(n)}}
   if(!act&&S0.kase&&!G.dancing){let n=null,bd=2.3;for(const q of npcs){if(q.f||q.rap||q.st=='down')continue;const d=Math.hypot(q.x-G.x,q.z-G.z);if(d<bd){bd=d;n=q}}if(n)act={t:'Rapor ver, 20 ₺ al',f(){n.rap=1;n.st='happy';n.t=5;n.dn=Math.random()*7|0;SES.tone(190,.08,'square',.25);count('rapor');give(3,20);toast('Kaşelendi: '+pick(RAPOR)+'. +20 ₺')}}}}
