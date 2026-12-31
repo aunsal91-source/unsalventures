@@ -20,3 +20,5 @@ EKV.pogaca=['Poğaça al',()=>pogMenu()];
 // Cami Sokağı
 const sansimMenu=()=>menu('Şansım Döner','Bugün şansın yaver, döner yeni takıldı. Nasıl keseyim?',[['Yarım ekmek döner',90,()=>feed(100,80,'Yarım ekmek döner: turşusu bol, 80 saniye yorulmak yok')],['Dürüm döner',110,()=>feed(100,100,'Dürüm döner: lavaşı çıtır, 100 saniye yorulmak yok')],['Porsiyon döner',160,()=>feed(100,150,'Porsiyon döner: pilavı üstüne kattı, 150 saniye yorulmak yok')],['Ayran',15,()=>feed(100,0,'Ayranı diktin, bıyık oldu. Nefesin yerinde')]]);
 EKV.sansim=['Döner ye',()=>sansimMenu()];
+const concMenu=()=>menu('Concrete Cafe','Hoş geldin. Beton duvar, sert kahve. Ne içersin?',[['Filtre kahve',70,()=>feed(100,40,'Filtre kahve: gözün açıldı, 40 saniye yorulmak yok')],['Flat white',90,()=>feed(100,50,'Flat white: köpüğü ipek gibi, 50 saniye yorulmak yok')],['Buzlu latte',100,()=>feed(100,60,'Buzlu latte: beynin dondu, 60 saniye yorulmak yok')],['San Sebastian',160,()=>feed(100,100,'San Sebastian: ortası akıyor, 100 saniye yorulmak yok')]]);
+EKV.concrete=['Concrete Cafe\'ye otur',()=>concMenu()];

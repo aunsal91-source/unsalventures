@@ -16,7 +16,7 @@ function abdulYer(){const fx=-Math.sin(G.cy),fz=-Math.cos(G.cy);let b=null,s=1e9
 function abdulGel(){const n=abdulYer();if(!n)return false;const c=new Guy(_abGeo||=guyParts(ABDUL),1.03);scene.add(c.g);AK.ab={c,x:n.x,z:n.z,yaw:Math.atan2(G.x-n.x,G.z-n.z),st:'gel',t:0};AK.sok=streetAt(G.x,G.z)||'';AK.x=G.x;AK.z=G.z;return true}
 function abdulGit(){if(AK.ab){scene.remove(AK.ab.c.g);AK.ab=null}}
 function abdulSor(){const A=AK.ab;A.st='sor';G.auto=null;G.dancing=false;SES.tone(300,.12,'square',.08,360);
-  say('Abdül','Şu akrepi öldür!',[['Nerede lan, tamam!',()=>{if(akrepCik()){A.st='kal';A.t=0}else{A.st='kal';A.t=0;AK.bek=30;toast('Abdül: "Tüh, deliğe girdi bile"')}}],['Ben akrepten korkarım',()=>{A.st='kal';A.t=0;AK.bek=rnd(80,130);toast('Abdül: "Barzo dedik sana be!"')}]])}
+  say('Abdül','Şu akrepi öldür!',[['Nerede lan, tamam!',()=>{if(AK.ab!==A)return;if(akrepCik()){A.st='kal';A.t=0}else{A.st='kal';A.t=0;AK.bek=30;toast('Abdül: "Tüh, deliğe girdi bile"')}}],['Ben akrepten korkarım',()=>{A.st='kal';A.t=0;AK.bek=rnd(80,130);toast('Abdül: "Barzo dedik sana be!"')}]])}
 function akrepCik(){const A=AK.ab,a0=Math.atan2(A.x-G.x,A.z-G.z);let y=null;for(let k=0;k<30&&!y;k++){const r=8+k%3,a=a0+(k%2?1:-1)*(.35+(k>>1)*.2),x=G.x+Math.sin(a)*r,z=G.z+Math.cos(a)*r;if(!blocked(x,0,z)&&duz(G.x,G.z,x,z))y=[x,z]}if(!y)return false;
   const m=akrepMesh();scene.add(m.g);const s=AK.s={...m,x:y[0],z:y[1],y:H(...y),yaw:0,st:'walk',v:4.7,alcak:1,t:AK_SURE,f:0,hiz:0,din:1,don:0,tk:0,hay:0};s.a=nearNode(s.x,s.z);s.b=s.a;akrepYon(s);SES.tone(900,.05,'square',.06);SES.tone(1100,.05,'square',.06,0,.08);toast('Akrep kaçıyor! '+(G.b==0?'Şişe at ya da tokatla':G.b==1?'Katanayla vur':'Yetiş, tokatla ez'),'r');return true}
 // kavşakta senden uzaklaşan sokağı seçer
