@@ -1,3 +1,5 @@
+// Abdül sokakta kendiliğinden çıkıp akrep görevi versin mi? Kapalı: yalnızca "pasını ben alacakmışım" lafında gelir.
+const AK_SOKAK=false;
 // Abdül: farklı sokaklarda karşına çıkar, "Şu akrepi öldür!" der. Akrep yol ağında kaçar; şişe, katana ya da tokatla ölür, süre dolarsa ya da arayı açarsa kurtulur.
 const AK={bek:45,ab:null,s:null,sok:'',x:1e6,z:1e6},AK_SURE=40,AK_UZAK=36;
 const akKac=()=>AK.s&&!AK.s.gone?AK.s:null,akMesgul=()=>!!(AK.s||AK.ab&&AK.ab.st!='kal');
@@ -30,9 +32,9 @@ const akrepHedef=()=>{const s=akKac();if(!s)return null;const dx=s.x-G.x,dz=s.z-
 const akrepUrk=()=>{const s=akKac();if(s&&Math.random()<.5)setTimeout(()=>{if(!s.gone){s.hiz=.6;s.din=1.6}},110)};
 function akrepTick(dt){const s=akKac(),A=AK.ab;
   if(room){if(s)akrepSon('Sen içerideyken akrep kaçtı','','r');if(A){abdulGit();AK.bek=Math.max(AK.bek,40)}return}
-  if(!A&&!s){if((AK.bek-=dt)<0){AK.bek=3;const sok=streetAt(G.x,G.z)||'';if(!sayOpen&&!zam&&!kovala()&&!FET&&!G.sira&&!G.sean&&!G.auto&&!(G.pant>0)&&!(G.charge>=0)&&(sok!=AK.sok||Math.hypot(G.x-AK.x,G.z-AK.z)>90))abdulGel()}}
+  if(!A&&!s){if(AK_SOKAK&&(AK.bek-=dt)<0){AK.bek=3;const sok=streetAt(G.x,G.z)||'';if(!sayOpen&&!zam&&!kovala()&&!FET&&!G.sira&&!G.sean&&!G.auto&&!(G.pant>0)&&!(G.charge>=0)&&(sok!=AK.sok||Math.hypot(G.x-AK.x,G.z-AK.z)>90))abdulGel()}}
   if(A){const dx=G.x-A.x,dz=G.z-A.z,d=Math.hypot(dx,dz);A.t+=dt;A.yaw+=angD(Math.atan2(s&&A.st=='kal'?s.x-A.x:dx,s&&A.st=='kal'?s.z-A.z:dz),A.yaw)*Math.min(1,dt*7);
-    if(A.st=='gel'){if(d>45||A.t>25){abdulGit();AK.bek=20}else if(d<2.5){if(!sayOpen&&!zam&&!(G.charge>=0)&&!kovala()&&!FET)abdulSor()}else{const v=Math.min(3.1,d);A.x+=dx/d*v*dt;A.z+=dz/d*v*dt;collide(A,.3,1);A.c.walk(dt,v);if(A.t>3&&A.t-dt<=3)toast('Abdül: "Barzooo, bi bak hele!"')}}
+    if(A.st=='gel'){if(d>45||A.t>25){abdulGit();AK.bek=20}else if(d<2.5){if(!sayOpen&&!zam&&!(G.charge>=0)&&!kovala()&&!FET)abdulSor()}else{const v=Math.min(3.1,d);A.x+=dx/d*v*dt;A.z+=dz/d*v*dt;collide(A,.3);A.c.walk(dt,v);if(A.t>3&&A.t-dt<=3)toast('Abdül: "Barzooo, bi bak hele!"')}}
     else if(A.st=='sor'){if(!sayOpen)A.st='kal'}
     if(AK.ab){if(A.st!='gel'){A.c.idle(dt);if(s||A.st=='sor')A.c.set({...A.c.p,aRx:-1.45,eR:-.1},.6);if(!s&&A.st=='kal'&&(d>40||A.t>20&&d>14)||d>120){abdulGit()}}}
     if(AK.ab){const y=yerY(A.x,A.z);A.c.g.position.set(A.x,y,A.z);A.c.g.rotation.y=A.yaw}}
@@ -52,3 +54,20 @@ function akrepTick(dt){const s=akKac(),A=AK.ab;
   s.y=yerY(s.x,s.z);s.g.position.set(s.x,s.y,s.z);s.g.rotation.y=s.yaw;const w=Math.sin(s.f*s.v*5);s.p[1].rotation.y=w*.22;s.p[2].rotation.y=-w*.22;s.p[1].position.y=Math.max(0,w)*.03;s.p[2].position.y=Math.max(0,-w)*.03;s.p[3].rotation.set(-.12+.1*Math.sin(s.f*6),.2*Math.sin(s.f*4),0);s.ok.position.y=1.1+.08*Math.sin(s.f*7);s.ok.rotation.y=s.f*3;
   if(Math.random()<dt*9)puff(s.x,s.y+.05,s.z,1,'#cdbb9a');
   barisUyari('Akrep '+Math.round(d)+' m, '+Math.ceil(s.t)+' sn: '+(G.b==0&&S0.sise>0?'şişe at!':G.b==1?'katana!':'tokatla!'))}
+// "Pasını ben alacakmışım" lafından sonra Abdül yandan koşarak gelir, "Biz böyle adamlar değiliz!" diye önünde sağa sola koşturur, sonra kaçar gider.
+let ADM=null,_admM=null;
+function admBit(){if(ADM){scene.remove(ADM.c.g);ADM=null}}
+function abdulKos(){admBit();abdulGit();AK.bek=Math.max(AK.bek,45);G.bt=Math.max(G.bt||0,14);const fx=-Math.sin(G.cy),fz=-Math.cos(G.cy),rx=-fz,rz=fx;let y=null;
+  for(const r of[9,7,5,3.5])for(const s of kar([1,-1]))for(const o of[3,1.5,0,-1.5]){if(y)break;const x=G.x+rx*s*r+fx*o,z=G.z+rz*s*r+fz*o;if(!blocked(x,0,z)&&duz(G.x,G.z,x,z))y=[x,z,s]}
+  y||=[G.x-fx*2,G.z-fz*2,1];
+  _admM||=new THREE.SpriteMaterial({transparent:true,depthTest:false,map:canvasTex(640,290,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#1c1d22';g.lineWidth=9;g.beginPath();g.roundRect(10,10,620,226,40);g.fill();g.stroke();g.beginPath();g.moveTo(280,232);g.lineTo(318,282);g.lineTo(356,232);g.fill();g.stroke();g.fillRect(284,222,68,14);g.fillStyle='#c8322b';g.font='800 92px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BİZ BÖYLE',320,76,580);g.fillText('ADAMLAR DEĞİLİZ!',320,172,580)})});
+  const c=new Guy(_abGeo||=guyParts(ABDUL),1.03),b=new THREE.Sprite(_admM);b.scale.set(2.3,1.04,1);b.position.y=2.68;b.renderOrder=9;c.g.add(b);scene.add(c.g);
+  ADM={c,b,x:y[0],z:y[1],s:y[2],yaw:Math.atan2(G.x-y[0],G.z-y[1]),t:0,k:0,ses:0};c.g.position.set(y[0],yerY(y[0],y[1]),y[1]);c.g.rotation.y=ADM.yaw;toast('Abdül: "Biz böyle adamlar değiliz!"','r')}
+function admTick(dt){const A=ADM;if(!A)return;if(room)return admBit();A.t+=dt;const fx=-Math.sin(G.cy),fz=-Math.cos(G.cy),rx=-fz,rz=fx,son=A.t>9,geldi=A.k>0;
+  // önce yanına koşar, sonra önünde bir sağa bir sola; takılırsa yön değiştirir
+  if(!geldi&&(Math.hypot(A.x-G.x-fx*3,A.z-G.z-fz*3)<1.2||A.t>2.5)){A.k=1;A.s=-A.s}
+  const en=innerWidth<innerHeight?1.5:2.6,on=son?0:3.2,yan=son?A.s*30:geldi?A.s*en:0,uzak=Math.hypot(A.x-G.x,A.z-G.z),dog=!son&&(A.dog=uzak<2.2?0:Math.max(0,(A.dog||0)-dt))>0,tx=dog?G.x:G.x+fx*on+rx*yan,tz=dog?G.z:G.z+fz*on+rz*yan,ex=tx-A.x,ez=tz-A.z,e=Math.hypot(ex,ez)||1,m=Math.min(e,5.6*dt),ox=A.x,oz=A.z;A.x+=ex/e*m;A.z+=ez/e*m;collide(A,.3);
+  const l=Math.hypot(A.x-ox,A.z-oz);A.dur=l<m*.4?(A.dur||0)+dt:0;if(geldi&&!son&&(e<.35||A.dur>.25)){if(A.dur>.25&&uzak>4)A.dog=1.5;A.s=-A.s;A.dur=0}
+  if(l>.005)A.yaw+=angD(Math.atan2(A.x-ox,A.z-oz),A.yaw)*Math.min(1,dt*11);A.c.walk(dt,5.6);const w=Math.sin(A.t*13)*.35;A.c.set({...A.c.p,aLx:-2.6+w,aRx:-2.6-w,aLz:.35,aRz:-.35,eL:-.3,eR:-.3},.7);
+  A.c.g.position.set(A.x,yerY(A.x,A.z),A.z);A.c.g.rotation.y=A.yaw;if((A.ses-=dt)<0&&!son){A.ses=1.7;[210,250,190,230,170].forEach((f,i)=>SES.tone(f,.11,'sawtooth',.1,f*.8,i*.13))}
+  if(son&&(A.t>12||Math.hypot(A.x-G.x,A.z-G.z)>14)){puff(A.x,yerY(A.x,A.z)+.8,A.z,4,'#cdbb9a');admBit()}}
