@@ -7,10 +7,10 @@ const KLIMA=[],SAKSI=[],UYDU=[],COP=[];
 // yaprak kartı: 4 daldan biri, birbirini kesen düzlemler
 function bitki(h,x,y,z,s,k,c,n=3){const u=(k&1)*.5,v=.5-(k>>1)*.5,a0=r2(3);for(let i=0;i<n;i++){const a=a0+i*Math.PI/n,X=Math.cos(a)*s,Z=Math.sin(a)*s;h.quad(h.at(x,z),[[x-X,y,z-Z],[x+X,y,z+Z],[x+X,y+s*2,z+Z],[x-X,y+s*2,z-Z]],[Math.sin(a)*.3,.9,-Math.cos(a)*.3],[[u+.02,v+.02],[u+.48,v+.02],[u+.48,v+.48],[u+.02,v+.48]],c)}}
 const BOYALAR=['#e4d6bd','#ece6d9','#d4bd9e','#c9cbc4','#e2cd9f','#cda287','#b3bdbc','#d7d1c7','#c5b397','#e6e1d7','#bd876a','#a8b09a','#d3bab0','#bab0a1','#eeebe3','#a49e93','#d9b98a','#c7a99a'];
-function binalar(scene,h){const{tile,flat,plain,stone,metal,kaba,camh,yap,deco}=h,CF=new Cephe(),dk=col('#25272a'),hc=['#1f2124','#3b3f43','#c9c8c4','#4a3527'].map(col),slab=col('#b9b2a5'),YE=['#b7c993','#a3b77c','#c4c98c'].map(col);TIP.a=[0];
+async function binalar(scene,h){const{tile,flat,plain,stone,metal,kaba,camh,yap,deco}=h,CF=new Cephe(),dk=col('#25272a'),hc=['#1f2124','#3b3f43','#c9c8c4','#4a3527'].map(col),slab=col('#b9b2a5'),YE=['#b7c993','#a3b77c','#c4c98c'].map(col);TIP.a=[0];
   for(const b of W.blds)addSolid(b.p,b.b,b.t);ekDukkan();
   const PO=W.pois.concat(EKD).map(p=>({x:p.a[0],z:p.a[1],w:(p.gen?p.a[4]:p.id?Math.min(p.a[4],6.4):Math.min(p.a[4],3.8)),id:p.id,on:p.on})).filter(p=>p.id!='taksi'&&p.id!='pilav');
-  for(const b of W.blds){const p=b.p,cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length,w=Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0])),d=Math.max(...p.map(q=>q[1]))-Math.min(...p.map(q=>q[1])),yakin=Math.hypot(cx-10,cz-10)<430,big=b.k!=1;
+  for(const b of W.blds){await nefes();const p=b.p,cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length,w=Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0])),d=Math.max(...p.map(q=>q[1]))-Math.min(...p.map(q=>q[1])),yakin=Math.hypot(cx-10,cz-10)<430,big=b.k!=1;
     const c=col(b.k==3?'#d2b98f':b.k==2||b.k==4?'#e2dccf':p2(BOYALAR));c.multiplyScalar(r2(.86,1.04));
     let lay=b.k==3?6:b.k==2?1:agir([[0,30],[1,21],[2,19],[4,9],[7,6],[3,6],[5,7]],r2()),zem=lay>2||r2()<.45?-1:agir([[4,4],[5,2],[6,4],[0,2]],r2()),sd=r2(),flag=(r2()<.55?1:0)|(r2()<.42?2:0),TW=agir([[1,5],[2,4],[7,2],[5,2]],r2()),bs=agir([[0,4],[1,3],[2,1.6],[3,2]],r2()),bc=p2(hc),fs=big?Math.max(1,Math.floor((b.t-b.g+.3)/3)):0;
     const RC=b.k==0&&yakin&&bolge(cx,cz)?receteSec(cx,cz):null;if(RC){lay=RC.l;zem=RC.z;flag=RC.f;TW=RC.w;bs=RC.b;sd=RC.sd;c.copy(RC.renk)}

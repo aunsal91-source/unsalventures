@@ -1,20 +1,20 @@
 // Gerçekçi yüzeyler: sokak, cephe, vitrin, araç malzemeleri; hazır modeller ve trafik
 const PAK={};      // yol.json/bin, arac.json/bin, esya.json/bin
 const ASFY=.05,KALY=.165;      // asfalt ve kaldırım yüzeyinin araziden yüksekliği
-async function gercekYukle(on){const J=u=>fetch(u).then(r=>r.json()),B=u=>fetch(u).then(r=>r.arrayBuffer());
-  const L=new THREE.TextureLoader(),T=async(n,u,srgb,rep=true)=>{const t=await L.loadAsync(u);if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TOUCH?4:8;TEX[n]=t};
+async function gercekYukle(on){const J=u=>dosya(u,'json'),B=u=>dosya(u,'arrayBuffer');
+  const T=async(n,u,srgb,rep=true)=>{const t=await dokuAl(u,!/duvar_|yol\.png|yaprak/.test(u));if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TOUCH?4:8;TEX[n]=t};
   const A=await J('model/arac.json');
   const is=[['yolJ',J('yol.json')],['yolB',B('yol.bin')],['aracU',B('model/arac_uzak.bin')],['esyaJ',J('model/esya.json')],['esyaB',B('model/esya.bin')],['ortam',B('doku/ortam.rgbe')]].map(async([k,p])=>{PAK[k]=await p});
   const dk=[['iz_d',1,0],['iz_n',0,0],['ic',1,0],['catlak_d',1,1],['catlak_n',0,1],['duvar_d',1,0],['duvar_n',0,0]].map(([n,s,r])=>T(n,'doku/'+n+'.jpg',s,r)).concat(T('yol','doku/yol.png',0,0),T('yaprak','doku/yaprak.webp',1,0),
     T('atlas','model/atlas.jpg',1,0),T('atlas_n','model/atlas_n.jpg',0,0),T('kopek','model/kopek.jpg',1,0),...['klima','saksi','cop','govde','ortulu'].map(n=>T(n,'model/'+n+'.jpg',1)),...['klima','saksi','govde','ortulu'].map(n=>T(n+'_n','model/'+n+'_n.jpg',0)),...Object.keys(A).filter(k=>A[k].doku).map(k=>T('a_'+k,'model/'+k+'.jpg',1,0)));
   PAK.arac=A;let k=0;const H_=is.concat(dk);await Promise.all(H_.map(p=>p.then(()=>on(++k/H_.length))));
   TEX.yol.flipY=false;TEX.yol.needsUpdate=true;TEX.yol.generateMipmaps=false;TEX.yol.minFilter=THREE.LinearFilter;for(const k in A)if(TEX['a_'+k])TEX['a_'+k].flipY=false;for(const k of['klima','saksi','cop','govde','ortulu','atlas','kopek'])for(const s of['','_n'])if(TEX[k+s])TEX[k+s].flipY=false;
-  TEX.duvarD=dizi(TEX.duvar_d.image,true);TEX.duvarN=dizi(TEX.duvar_n.image,false);TEX.duvar_d.dispose();TEX.duvar_n.dispose();
+  TEX.duvarD=dizi(TEX.duvar_d.image,true);TEX.duvarN=dizi(TEX.duvar_n.image,false);delete TEX.duvar_d;delete TEX.duvar_n;
   // yaya zemini için yol mesafesi
   {const i=TEX.yol.image,c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const d=g.getImageData(0,0,i.width,i.height).data,o=PAK.sd=new Uint8Array(i.width*i.height),o2=PAK.sk=new Uint8Array(i.width*i.height);for(let k=0;k<o.length;k++){o[k]=d[k*4];o2[k]=d[k*4+1]}PAK.sw=i.width;PAK.sh=i.height}
   U.tYol={value:TEX.yol};U.tIc={value:TEX.ic};U.uPx={value:.001};U.uSun={value:SUN}}
 // 4x2 sayfayı katmanlı dokuya ayır
-function dizi(img,srgb){const S=TOUCH?512:1024,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(S*S*32),q=img.width/4;for(let i=0;i<8;i++){g.drawImage(img,(i&3)*q,(i>>2)*q,q,q,0,0,S,S);D.set(g.getImageData(0,0,S,S).data,i*S*S*4)}
+function dizi(img,srgb){const S=HF==2?256:HF?512:1024,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(S*S*32),q=img.width/4;for(let i=0;i<8;i++){g.drawImage(img,(i&3)*q,(i>>2)*q,q,q,0,0,S,S);D.set(g.getImageData(0,0,S,S).data,i*S*S*4)}
   const t=new THREE.DataArrayTexture(D,S,S,8);t.format=THREE.RGBAFormat;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=TOUCH?4:8;t.needsUpdate=true;return t}
 function ortamDoku(){const b=new Uint8Array(PAK.ortam),n=b.length/4,o=new Uint16Array(n*4),h=THREE.DataUtils.toHalfFloat;for(let i=0;i<n;i++){const s=2**(b[i*4+3]-128)/255;o[i*4]=h(b[i*4]*s);o[i*4+1]=h(b[i*4+1]*s);o[i*4+2]=h(b[i*4+2]*s);o[i*4+3]=h(1)}
   const t=new THREE.DataTexture(o,512,256,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.flipY=true;t.needsUpdate=true;return t}
@@ -198,7 +198,7 @@ function aracKur(scene,I){ // I: [{m,c,x,z,t}]
     // camlar opak gövdeyle aynı örnekleri paylaşır
     const cam=[0,1].map(k=>{const o=new THREE.InstancedMesh(gl,cm,S[k].instanceMatrix.count);o.instanceMatrix=S[k].instanceMatrix;o.frustumCulled=false;o.renderOrder=12;scene.add(o);return o});GORUS.push(()=>cam.forEach((o,k)=>{o.count=S[k].count;o.visible=o.count>0}));PARK[t].S=S;PARK[t].cam=cam}
   // ayrıntılı modeller arkadan yüklenir
-  fetch('model/arac_yakin.bin').then(r=>r.arrayBuffer()).then(B=>{for(const t in PAK.arac)ARM[t]={B,A:PAK.arac[t]};for(const t in PARK){const P=PARK[t],G=yakinGeo(t),o=P.S[0];o.geometry=bosB(dilim(G.g,0,G.govde),1*o.instanceMatrix.count);o.material=G.mat;P.cam[0].geometry=dilim(G.g,G.cam0,G.camN);P.hazir=1}_fx=1e9;trafik(scene)}).catch(()=>{})}
+  dosya('model/arac_yakin.bin','arrayBuffer').then(B=>{for(const t in PAK.arac)ARM[t]={B,A:PAK.arac[t]};for(const t in PARK){const P=PARK[t],G=yakinGeo(t),o=P.S[0];o.geometry=bosB(dilim(G.g,0,G.govde),1*o.instanceMatrix.count);o.material=G.mat;P.cam[0].geometry=dilim(G.g,G.cam0,G.camN);P.hazir=1}_fx=1e9;trafik(scene)}).catch(()=>{})}
 function yakinGeo(t){const q=ARM[t];if(q.g)return q;q.g=aracGeo(q.B,q.A.yakin);const p=q.A.par;q.govde=p[0]+p[1]+p[2]+p[3]+p[4];q.cam0=q.govde;q.camN=p[5];q.mat=PARK[t]?.mu||aracMat(TEX['a_'+t],t);return q}
 
 // --- akan trafik: birkaç araç, yayaya ve oyuncuya yol verir

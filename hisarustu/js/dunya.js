@@ -1,6 +1,16 @@
 // Hisarüstü'nün 3D kurulumu: arazi, sokak, bina, tabela, hisar, köprü
 const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const TOUCH=matchMedia('(pointer:coarse)').matches;
+// hafif mod: telefonda 1; oyun bu cihazda kapanmışsa bir kademe artar (en çok 2). Dokular küçülür, bellek azalır
+const depo=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+if(depo('hb_acik')){depo('hb_hafif',Math.min(2,(+depo('hb_hafif')||0)+1));depo('hb_grafik',null)}      // geçen sefer oyun açıkken sekme çökmüş
+const EKHF=+depo('hb_hafif')||0,HF=Math.min(2,(TOUCH||navigator.deviceMemory<=4?1:0)+EKHF);
+{const im=()=>depo('hb_acik',document.hidden?null:'1');addEventListener('pagehide',()=>depo('hb_acik',null));addEventListener('pageshow',im);document.addEventListener('visibilitychange',im);im()}
+// aynı anda az dosya iner, inemeyen yeniden denenir
+const INEN={n:0,q:[]};async function indir(f){while(INEN.n>=(HF?5:12))await new Promise(r=>INEN.q.push(r));INEN.n++;try{for(let i=0;;i++)try{return await f()}catch(e){if(i>=3)throw Error('bir dosya inemedi. İnterneti kontrol edip sayfayı yenile');await new Promise(r=>setTimeout(r,500*2**i))}}finally{INEN.n--;INEN.q.shift()?.()}}
+const dosya=(u,t)=>indir(()=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r[t]()}));
+const birak=(t,c)=>{if(HF)t.onUpdate=()=>{c.width=c.height=1;t.onUpdate=null}};      // ekran kartına giden tuvalin kopyası bellekte kalmaz
+const dokuAl=(u,kuc=true)=>indir(()=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i),k=!HF||!kuc?1:Math.max(HF==2?.25:.5,Math.min(1,512/i.width));if(k<1){const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);t.image=c;birak(t,c)}t.needsUpdate=true;ok(t)};i.onerror=()=>ko(Error(u));i.src=u}));
 let seed=7; const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
 let W;                       // world.json
 const col=h=>new THREE.Color(h);
@@ -14,11 +24,16 @@ function H(x,z){             // arazi yüksekliği, üçgen ağla birebir aynı
 // Parça parça geometri toplayıcı (240 m'lik bölgeler, görünmeyen çizilmez)
 class Heap{
   constructor(s=240){this.m=new Map();this.s=s}
-  at(x,z){const k=Math.floor(x/this.s)+','+Math.floor(z/this.s);let a=this.m.get(k);if(!a)this.m.set(k,a={p:[],n:[],u:[],c:[]});return a}
-  tri(a,p,n,uv,c){const m=Array.isArray(c);for(let i=0;i<3;i++){const q=p[i],k=m?c[i]:c,t=uv?uv[i]:null;a.p.push(q[0],q[1],q[2]);a.n.push(n[0],n[1],n[2]);a.u.push(t?t[0]:0,t?t[1]:0);a.c.push(k.r,k.g,k.b)}}
-  quad(a,p,n,uv,c){const m=Array.isArray(c);this.tri(a,[p[0],p[1],p[2]],n,uv&&[uv[0],uv[1],uv[2]],m?[c[0],c[1],c[2]]:c);this.tri(a,[p[0],p[2],p[3]],n,uv&&[uv[0],uv[2],uv[3]],m?[c[0],c[2],c[3]]:c)}
-  build(scene,mat,cast,recv,far,ord=0){for(const a of this.m.values()){const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(a.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));
+  at(x,z){const k=Math.floor(x/this.s)+','+Math.floor(z/this.s);let a=this.m.get(k);if(!a)this.m.set(k,a={n:0,k:0,P:new Float32Array(192),N:new Int8Array(256),U:new Float32Array(128),C:new Uint16Array(256),I:new Uint32Array(96)});return a}
+  // köşe ekler; normal 8 bit, renk 16 bit tutulur
+  ver(a,q,n,t,k){let i=a.n++;if(i*3>=a.P.length)for(const j of'PNUC'){const o=a[j];(a[j]=new o.constructor(o.length*2)).set(o)}
+    a.P[i*3]=q[0];a.P[i*3+1]=q[1];a.P[i*3+2]=q[2];if(t){a.U[i*2]=t[0];a.U[i*2+1]=t[1]}i*=4;const m=127/Math.max(1,Math.abs(n[0]),Math.abs(n[1]),Math.abs(n[2]));a.N[i]=Math.round(n[0]*m);a.N[i+1]=Math.round(n[1]*m);a.N[i+2]=Math.round(n[2]*m);const h=THREE.DataUtils.toHalfFloat;a.C[i]=h(k.r);a.C[i+1]=h(k.g);a.C[i+2]=h(k.b)}
+  ind(a,...l){if(a.k+6>a.I.length){const o=a.I;(a.I=new Uint32Array(o.length*2)).set(o)}for(const i of l)a.I[a.k++]=i}
+  tri(a,p,n,uv,c){const m=Array.isArray(c),b=a.n;for(let i=0;i<3;i++)this.ver(a,p[i],n,uv&&uv[i],m?c[i]:c);this.ind(a,b,b+1,b+2)}
+  quad(a,p,n,uv,c){const m=Array.isArray(c),b=a.n;for(let i=0;i<4;i++)this.ver(a,p[i],n,uv&&uv[i],m?c[i]:c);this.ind(a,b,b+1,b+2,b,b+2,b+3)}
+  geo(a){const g=new THREE.BufferGeometry(),B=THREE.BufferAttribute,D=(v,f)=>{const b=new THREE.InterleavedBuffer(v.slice(0,a.n*4),4);if(f)b.isFloat16BufferAttribute=true;return new THREE.InterleavedBufferAttribute(b,3,0,!f)};
+    g.setAttribute('position',new B(a.P.slice(0,a.n*3),3));g.setAttribute('normal',D(a.N));g.setAttribute('uv',new B(a.U.slice(0,a.n*2),2));g.setAttribute('color',D(a.C,1));g.setIndex(new B(a.n<65535?Uint16Array.from(a.I.subarray(0,a.k)):a.I.slice(0,a.k),1));a.P=a.N=a.U=a.C=a.I=null;return g}
+  build(scene,mat,cast,recv,far,ord=0){for(const a of this.m.values()){const g=this.geo(a);
     const m=new THREE.Mesh(g,mat);m.castShadow=!!cast;m.receiveShadow=!!recv;m.matrixAutoUpdate=false;m.renderOrder=ord;scene.add(m);if(far)uzak(m,far)}this.m.clear()}
 }
 // uzaktaki ince detay çizilmez
@@ -41,7 +56,7 @@ function panel(h,x,y,z,nx,nz,w,ht,c,uv=[0,0,1,1],tilt=0){const rx=nz*w/2,rz=-nx*
 function kutu(h,x,y,z,nx,nz,w,ht,d,c){const rx=nz*w/2,rz=-nx*w/2,ox=nx*d/2,oz=nz*d/2,b=y-ht/2,t=y+ht/2,A=h.at(x,z),v=(r,o,y)=>[x+rx*r+ox*o,y,z+rz*r+oz*o],dk=c.clone().multiplyScalar(.8),l=Math.hypot(nz,nx);
   h.quad(A,[v(-1,1,b),v(1,1,b),v(1,1,t),v(-1,1,t)],[nx,0,nz],null,c);h.quad(A,[v(1,-1,b),v(-1,-1,b),v(-1,-1,t),v(1,-1,t)],[-nx,0,-nz],null,c);h.quad(A,[v(1,1,b),v(1,-1,b),v(1,-1,t),v(1,1,t)],[nz,0,-nx],null,c);h.quad(A,[v(-1,-1,b),v(-1,1,b),v(-1,1,t),v(-1,-1,t)],[-nz,0,nx],null,c);h.quad(A,[v(-1,1,t),v(1,1,t),v(1,-1,t),v(-1,-1,t)],[0,1,0],null,c);h.quad(A,[v(-1,-1,b),v(1,-1,b),v(1,1,b),v(-1,1,b)],[0,-1,0],null,dk)}
 
-function canvasTex(w,h,f,rep,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=TOUCH?4:8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function canvasTex(w,h,f,rep,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(HF==2&&w>=1024){const k=document.createElement('canvas');k.width=w/2;k.height=Math.ceil(h/2);k.getContext('2d').drawImage(c,0,0,k.width,k.height);c.width=c.height=1;t.image=k}if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=TOUCH?4:8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(w*h>4e5)birak(t,t.image);return t}
 // yükseklik tuvalinden normal haritası
 function normalFrom(src,k){const w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data;return canvasTex(w,h,g=>{const o=g.createImageData(w,h),D=o.data,at=(x,y)=>d[(((y+h)%h)*w+(x+w)%w)*4];for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const dx=(at(x-1,y)-at(x+1,y))*k,dy=(at(x,y+1)-at(x,y-1))*k,l=Math.hypot(dx,dy,255);D[i]=127.5+127.5*dx/l;D[i+1]=127.5+127.5*dy/l;D[i+2]=127.5+127.5*255/l;D[i+3]=255}g.putImageData(o,0,0)},true,false)}
 
@@ -78,7 +93,9 @@ let NODEC;function curve(P){if(!NODEC){NODEC=new Map();for(const r of W.roads)fo
 
 let winMesh,sun,sea;const LIFE=[];
 const geoFrom=(ps,ns,cs,us)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));if(ns)g.setAttribute('normal',new THREE.Float32BufferAttribute(ns,3));if(cs)g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));if(us)g.setAttribute('uv',new THREE.Float32BufferAttribute(us,2));if(!ns)g.computeVertexNormals();return g};
-function buildWorld(scene){
+// uzun işlerin arasında tarayıcıya nefes aldırır, sayfa donmuş görünmez
+let _nf=0;const nefes=()=>performance.now()-_nf<40?null:new Promise(r=>setTimeout(()=>{_nf=performance.now();r()}));
+async function buildWorld(scene){
   setupLight(scene);const V3=THREE.Vector3,Y=new V3(0,1,0);
   // arazi
   {const g=new THREE.BufferGeometry(),n=W.nx*W.nz,p=new Float32Array(n*3),c=new Float32Array(n*3),u=new Float32Array(n*2),am=new Float32Array(n),ix=[];
@@ -96,16 +113,16 @@ function buildWorld(scene){
           const v=o.map(k=>[k[0],k[1],k[2]]);up(R,A,[v[0],v[1],v[2]],c,[uv[0],uv[1],uv[2]]);up(R,A,[v[0],v[2],v[3]],c,[uv[0],uv[2],uv[3]])}}
         prev=row}acc+=L}};
   for(const r of W.roads){if(r.k=='steps')ribbon(RB,r,r.w,.03,wt,.4);else if(r.b)ribbon(RA,r,r.w,.1,wt,.3)}
-  sokaklar(scene);RA.build(scene,zeminMat('kopru'),0,1);RB.build(scene,zeminMat('basamak'),0,1);
+  await nefes();sokaklar(scene);await nefes();RA.build(scene,zeminMat('kopru'),0,1);RB.build(scene,zeminMat('basamak'),0,1);
   for(const p of W.pitch){const v=p.map(q=>new THREE.Vector2(...q)),y=Math.max(...p.map(q=>H(...q)))+.12;for(const f of THREE.ShapeUtils.triangulateShape(v,[]))up(deco,deco.at(...p[0]),f.map(k=>[p[k][0],y,p[k][1]]),col('#3c5f3a'))}
   // binalar
   const tile=new Heap(),flat=new Heap(),plain=new Heap(110),stone=new Heap(),metal=new Heap(150),kaba=new Heap(180),camh=new Heap(150),yap=new Heap(110);
   const solo=(g,c,x,y,z,o={})=>{const m=new THREE.Mesh(g,std({vertexColors:false,color:c,...o}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m},dome=(x,y,z,r)=>solo(new THREE.SphereGeometry(r,32,14,0,TAU,0,Math.PI/2),'#7f929a',x,y,z,{roughness:.42,metalness:.55}),cone=(x,y,z,r0,r1,h,c,o)=>solo(new THREE.CylinderGeometry(r1,r0,h,20),c,x,y+h/2,z,o);
   const dk=col('#2c2f33');
   const cami=(b,p,cx,cz,w,d)=>{dome(cx,b.t,cz,Math.min(w,d)*.38);cone(cx,b.t+Math.min(w,d)*.38,cz,.12,.02,1.6,'#d8a93c',{metalness:.9,roughness:.3});const[mx,mz]=p[0],y=b.b;cone(mx,y,mz,1.15,.92,26,'#eee7d8');cone(mx,y+17,mz,1.2,1.75,.9,'#e4dcca');cone(mx,y+17.9,mz,1.75,1.75,.9,'#efe9da');cone(mx,y+26,mz,1.2,.02,6.5,'#6f8790',{roughness:.4,metalness:.55})};
-  binalar(scene,{tile,flat,plain,stone,metal,kaba,camh,yap,deco,cami});
+  await binalar(scene,{tile,flat,plain,stone,metal,kaba,camh,yap,deco,cami});
   {const[x,z,nx,nz]=W.pois.find(p=>p.id=='aysegul').a;for(const s of[-1.05,1.05]){const X=x+nx*.45+nz*s,Z=z+nz*.45-nx*s,Y=yerY(X,Z);SAKSI2.push({x:X,z:Z,m:yonM(X,Y,Z,nx,nz,.8)});for(const o of[-.16,.16])bitki(yap,X+nz*o,Y+.24,Z-nx*o,.42,s>0?1:2,col('#b7c993'))}}
-  dukkanlar(scene,{plain,metal,kaba,yap});sokakEsya(scene,{metal});
+  await nefes();dukkanlar(scene,{plain,metal,kaba,yap});await nefes();sokakEsya(scene,{metal});await nefes();
   tile.build(scene,std({map:TEX.kiremit_d,normalMap:TEX.kiremit_n,bake:1,wear:.35,roughness:.85,side:THREE.DoubleSide}),1,1);
   // Rumeli Hisarı
   {const st=new THREE.Color(1.5,1.42,1.28),p=W.castle.find(c=>c.r=='outer').p;let far=0;p.forEach((q,i)=>{if(q[0]>p[far][0])far=i});
@@ -153,8 +170,8 @@ function buildWorld(scene){
   // açık camlar
   {const h=new Heap(),q=(x,y,z,w,t,c)=>panel(h,x,y,z,0,1,w,t,col(c));q(60,50,60,1.62,1.72,'#efe8da');q(60,50,60.01,1.25,1.35,'#4a2f1c');q(60,50.25,60.012,.9,.5,'#8a5a30');q(60.2,50.3,60.014,.3,.36,'#c9944e');q(60,49.6,60.015,1.25,.5,'#38231a');kutu(h,60,49.12,60.1,0,1,1.8,.09,.3,col('#ddd4c3'));for(const s of[-1,1])for(let i=0;i<5;i++)q(60+s*(.6-i*.075),50,60.03+(i%2)*.04,.09,1.35,i%2?'#f0d9a8':'#d9b87e');
    const a=h.at(60,60);for(const s of[-1,1]){const x=60+s*.66,e=60+s*1.08,d=60.56;h.quad(a,[[x,49.33,60.02],[e,49.33,d],[e,50.67,d],[x,50.67,60.02]],[0,0,1],null,col('#8fb3c4'));const fr=(y,t)=>h.quad(a,[[x,y,60.03],[e,y,d+.01],[e,y+t,d+.01],[x,y+t,60.03]],[0,0,1],null,col('#f7f3ea'));fr(49.33,.08);fr(50.59,.08);fr(50,.04);kutu(h,e,50,d,0,1,.07,1.34,.05,col('#f7f3ea'))}
-   const g=geoFrom(a.p,a.n,a.c);g.translate(-60,-50,-60);winMesh=new THREE.InstancedMesh(g,std({side:THREE.DoubleSide,roughness:.5,emissive:'#5a3512',emissiveIntensity:.35}),W.wins.length);winMesh.frustumCulled=false;winMesh.castShadow=true;W.wins=W.wins.map((w,i)=>({x:w[0],y:w[1],z:w[2],nx:w[3],nz:w[4],i,open:true,t:0}));W.wins.forEach(w=>setWin(w,true));scene.add(winMesh)}
-  seed=1551888942;trees(scene);cars(scene);bogaz(scene);canlilar(scene);mahalle(scene)}
+   const g=h.geo(a);g.translate(-60,-50,-60);winMesh=new THREE.InstancedMesh(g,std({side:THREE.DoubleSide,roughness:.5,emissive:'#5a3512',emissiveIntensity:.35}),W.wins.length);winMesh.frustumCulled=false;winMesh.castShadow=true;W.wins=W.wins.map((w,i)=>({x:w[0],y:w[1],z:w[2],nx:w[3],nz:w[4],i,open:true,t:0}));W.wins.forEach(w=>setWin(w,true));scene.add(winMesh)}
+  seed=1551888942;for(const f of[trees,cars,bogaz,canlilar,mahalle]){await nefes();f(scene)}}
 const RM=new Heap(),glow=new Heap();const _pd=new Set();function NET_DUP(x,z){const k=Math.round(x/9)+','+Math.round(z/9);if(_pd.has(k))return true;_pd.add(k);return false}
 
 

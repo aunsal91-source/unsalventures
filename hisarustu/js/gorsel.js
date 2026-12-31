@@ -1,8 +1,8 @@
 // Görsel altyapı: dokular, fiziksel malzemeler, son işlem hattı ve kalite seviyeleri
 const TEX={},U={uB:{value:new THREE.Vector4()},uBake:{value:null},uR:{value:46},uT:{value:0},tG:{value:null},tGn:{value:null},uGece:{value:0}};
 const SUN=new THREE.Vector3(-.8*Math.cos(.63),Math.sin(.63),.6*Math.cos(.63)).normalize();
-async function loadTex(on){const L=new THREE.TextureLoader(),N=['asfalt','parke','kaldirim','cim','toprak','siva','kiremit','tas'].flatMap(n=>[n+'_d',n+'_n']).concat('golge','gok');let k=0;
-  await Promise.all(N.map(async n=>{const t=await L.loadAsync('doku/'+n+'.jpg');if(n.endsWith('_d')||n=='gok')t.colorSpace=THREE.SRGBColorSpace;if(n!='gok'&&n!='golge'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TOUCH?4:8}if(n=='golge')t.flipY=false;TEX[n]=t;on(++k/N.length)}));
+async function loadTex(on){const N=['asfalt','parke','kaldirim','cim','toprak','siva','kiremit','tas'].flatMap(n=>[n+'_d',n+'_n']).concat('golge','gok');let k=0;
+  await Promise.all(N.map(async n=>{const t=await dokuAl('doku/'+n+'.jpg',n!='golge');if(n.endsWith('_d')||n=='gok')t.colorSpace=THREE.SRGBColorSpace;if(n!='gok'&&n!='golge'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TOUCH?4:8}if(n=='golge')t.flipY=false;TEX[n]=t;on(++k/N.length)}));
   TEX.gok.mapping=THREE.EquirectangularReflectionMapping;U.uBake.value=TEX.golge;U.tG.value=TEX.cim_d;U.tGn.value=TEX.cim_n;await gercekYukle(k=>on(k))}
 const NOISE='float fbm(vec2 p){return texture2D(uN,p*.0625).r;}vec4 fb4(vec2 p){return texture2D(uN,p*.0625);}';
 // kendini tekrar eden hazır gürültü dokusu
@@ -62,11 +62,11 @@ const FX={on:false,ao:false};
 let _dn=0;function dondur(s,cam){if(_dn!=s.children.length){_dn=s.children.length;for(const o of s.children)if((o.isInstancedMesh||o.isMesh&&!o.matrixAutoUpdate)&&o.matrixWorldAutoUpdate&&!o.children.length){o.updateMatrixWorld(true);o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false}}
   const e=cam.matrixWorld.elements,x=cam.position.x,z=cam.position.z;for(const n of npcs){const g=n.c.g,d=(g.position.x-x)*-e[8]+(g.position.z-z)*-e[10];g.matrixWorldAutoUpdate=g.visible&&d>-9}for(const c of TRAF)c.g.matrixWorldAutoUpdate=c.g.visible}
 // --- kalite: 0 düşük, 1 orta, 2 yüksek; otomatik modda akıcılığa göre değişir
-const Q={n:0,s:0,mode:'oto',lv:TOUCH?1:2,wait:0};try{Q.mode=localStorage.getItem('hb_grafik')||'oto'}catch(e){}
+const Q={n:0,s:0,mode:'oto',lv:HF==2?0:TOUCH?1:2,wait:0};try{Q.mode=localStorage.getItem('hb_grafik')||'oto'}catch(e){}
 const LV=[{pr:1,sh:1024,r:30,on:false,ao:false,ms:0},{pr:1.35,sh:1536,r:38,on:true,ao:false,ms:2},{pr:1.6,sh:3072,r:56,on:true,ao:true,ms:4}];
 function applyQ(){const l=LV[Q.lv];for(const M of MATS){const e=M.env_<=Q.lv?U.env:null;if(M.envMap!==e||M.haf&&Q.lv<2!=(Q.hf??Q.lv<2)){M.envMap=e;M.needsUpdate=true}}Q.hf=Q.lv<2;FX.on=l.on;FX.ao=l.ao;FX.msaa=l.ms;G.pr=Math.min(devicePixelRatio||1,l.pr)*(Q.k||1);ren.setPixelRatio(G.pr);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=l.fx===0||Q.lv===0?.86:1.5;const s=sun.shadow,c=s.camera;if(s.mapSize.x!=l.sh){s.mapSize.set(l.sh,l.sh);s.map?.dispose();s.map=null}c.left=c.bottom=-l.r;c.right=c.top=l.r;c.updateProjectionMatrix();U.uR.value=l.r*.86;if(typeof _fx!='undefined')_fx=1e9;size()}
 const ZAYIF=()=>{const g=ren.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return/Intel|UHD|Iris|SwiftShader|Basic Render/i.test(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')};
-function setQ(m){Q.mode=m;Q.dur=Q.pf=Q.at=0;Q.k=1;Q.lv=m=='oto'?(TOUCH||ZAYIF()?1:2):+m;try{localStorage.setItem('hb_grafik',m)}catch(e){}applyQ()}
+function setQ(m){Q.mode=m;Q.dur=Q.pf=Q.at=0;Q.k=1;Q.lv=m=='oto'?(HF==2?0:HF||ZAYIF()?1:2):+m;try{localStorage.setItem('hb_grafik',m)}catch(e){}applyQ()}
 function kalite(raw){if(Q.mode!='oto'||Q.dur||raw>.3||document.hidden||room){Q.n=Q.s=0;return}Q.n++;Q.s+=raw;if(Q.s<2.5)return;const f=Q.n/Q.s;Q.fps=f;Q.n=Q.s=0;if(Q.at){Q.at=0;return}
   // düşürmek işe yaramadıysa geri al ve öyle kal
   if(Q.pf&&f<Q.pf*1.03){[Q.lv,Q.k]=Q.on_;Q.dur=1;applyQ();return}

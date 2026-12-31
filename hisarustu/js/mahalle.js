@@ -137,13 +137,15 @@ function sokakLevha(scene){const N=[...new Set(W.roads.filter(r=>r.n&&!r.b&&!/Yo
 let SOKLEV=[];
 
 // --- istinat duvarı, kampüs duvarı, korkuluk ve basamaklar: kaldırım bitimindeki kot farkına göre
-function duvarlar(scene){const st=new Heap(90),be=new Heap(90),mt=new Heap(90),bs=[],yes=col('#2f4a3c'),gri=col('#a8a49a');
+function duvarlar(scene){const st=new Heap(90),be=new Heap(90),mt=new Heap(90),bs=new Map(),yes=col('#2f4a3c'),gri=col('#a8a49a'),PK=W.pois.concat(EKD).map(p=>[p.a[0],p.a[1],(p.a[4]/2+2)**2]);
+  // örülmüş duvar noktaları 2 m'lik gözlerde aranır
+  const var_=(X,Z)=>{const i=Math.floor(X/2),j=Math.floor(Z/2);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of bs.get((i+a)*1e4+j+b)||[])if((q[0]-X)**2+(q[1]-Z)**2<1.44)return true;return false};
   for(const r of W.roads){if(r.b||!['secondary','tertiary','residential','unclassified'].includes(r.k))continue;for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<5)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
     for(const s of[-1,1]){const px=-uz*s,pz=ux*s;let run=[];const bit=()=>{if(run.length>=3)cek(run,px,pz);run=[]};
       for(let d=1;d<=L-1;d+=2){const x=a[0]+ux*d,z=a[1]+uz*d;if(!bolge(x,z)){bit();continue}let D=r.w/2;while(D<r.w/2+7&&yolda(x+px*D,z+pz*D)>-.12)D+=.15;const X=x+px*(D+.1),Z=z+pz*(D+.1);if(D>=r.w/2+6||D<r.w/2+.5){bit();continue}
-        let ok=true;for(const o of[-.3,.4,1.3,2.4,3.6])if(blocked(X+px*o,0,Z+pz*o)||o>0&&yolda(X+px*o,Z+pz*o)>-.1){ok=false;break}if(!ok||bs.some(q=>Math.hypot(q[0]-X,q[1]-Z)<1.2)||W.pois.concat(EKD).some(p=>Math.hypot(p.a[0]-X,p.a[1]-Z)<p.a[4]/2+2)){bit();continue}
+        let ok=true;for(const o of[-.3,.4,1.3,2.4,3.6])if(blocked(X+px*o,0,Z+pz*o)||o>0&&yolda(X+px*o,Z+pz*o)>-.1){ok=false;break}if(!ok||var_(X,Z)||PK.some(p=>(p[0]-X)**2+(p[1]-Z)**2<p[2])){bit();continue}
         const f=H(X+px*2.6,Z+pz*2.6)-H(X,Z);if(run.length&&Math.hypot(run.at(-1)[0]-X,run.at(-1)[1]-Z)>3)bit();run.push([X,Z,f]);if(run.length>=13)bit()}bit()}}}
-  function cek(R,px,pz){for(const q of R)bs.push(q);const f=R.reduce((s,q)=>s+q[2],0)/R.length,kam=R[0][0]>-46&&R[0][1]>60&&R[0][0]<420,tip=f>.55?0:kam?1:f<-.7?2:-1;if(tip<0)return;
+  function cek(R,px,pz){for(const q of R){const k=Math.floor(q[0]/2)*1e4+Math.floor(q[1]/2);bs.has(k)?bs.get(k).push(q):bs.set(k,[q])}const f=R.reduce((s,q)=>s+q[2],0)/R.length,kam=R[0][0]>-46&&R[0][1]>60&&R[0][0]<420,tip=f>.55?0:kam?1:f<-.7?2:-1;if(tip<0)return;
     for(let i=0;i<R.length-1;i++){const q=R[i],w=R[i+1],L=Math.hypot(w[0]-q[0],w[1]-q[1]);if(L<.3)continue;const tx=(w[0]-q[0])/L,tz=(w[1]-q[1])/L,cx=(q[0]+w[0])/2,cz=(q[1]+w[1])/2,h0=H(q[0],q[1]),h1=H(w[0],w[1]);let nx=tz,nz=-tx;if(nx*px+nz*pz>0){nx=-nx;nz=-nz}
       const hh=tip==0?clamp(Math.max(q[2],w[2])+.5,.7,3.2):tip==1?.75:.22,D=.3,A=st.at(cx,cz),V=(t,o,y)=>[q[0]+(w[0]-q[0])*t+nx*o,y,q[1]+(w[1]-q[1])*t+nz*o],ku=t=>lerp(h0,h1,t),hp=tip==2?be:st,c=tip==2?gri:wt;const u0=(q[0]*tx+q[1]*tz)/2,u1=u0+L/2;
       for(const e of[1,-1])hp.quad(hp.at(cx,cz),[V(0,e*D/2,h0-.6),V(1,e*D/2,h1-.6),V(1,e*D/2,h1+hh),V(0,e*D/2,h0+hh)],[nx*e,0,nz*e],[[u0,0],[u1,0],[u1,(hh+.6)/2],[u0,(hh+.6)/2]],c);
