@@ -58,7 +58,7 @@ function sohbet(k){const c=S0.tel[k],ad=kiz(k),geri=['Kapat'],bitti=(s,b)=>{c.s=
  if(c.s==6)return say(ad,'Bu kişi seni engelledi.',[['Hak ettim',telefon]]);
  if(c.s==5)return say(ad,'Naber arkadaşım? Bak "arkadaşım" diyorum.',[['Anladık, eyvallah',telefon]]);
  if(Date.now()<c.t)return say(ad,c.s==4?'Son mesaj: "Yine görüşelim." Kalp var sonunda.':'Son görülme az önce. Üst üste yazma, bekle biraz.',[['Tamam',telefon]]);
- if(c.s==4)return say(ad,pick(['Günaydın! Rüyamda yokuş düzelmişti.','Bugün aklıma geldin, sebebi de o ilk laf.','Taksi bulamadım, yürüyorum. Sen olsan çantamı taşırdın.']),[['Kalp at',()=>{give(4);toast(ad+': +4 respect','g');bitti(4,120000)}],['Akşam çay içelim',()=>{give(4);toast(ad+': Olur, gelirim!','g');bitti(4,120000)}]]);
+ if(c.s==4)return say(ad,pick(['Günaydın! Rüyamda yokuş düzelmişti.','Bugün aklıma geldin, sebebi de o ilk laf.','Taksi bulamadım, yürüyorum. Sen olsan çantamı taşırdın.']),[['Kalp at',()=>{give(4);toast(ad+': +4 respect','g');bitti(4,120000)}],['Akşam çay içelim',()=>{give(4);toast(ad+': Olur, gelirim!','g');bitti(4,120000)}],['Uyudun mu? (gece mesajı)',()=>gece(k)]]);
  if(c.s==3)return say(ad,'Yazışmak güzel de, bir yüz yüze görüşsek mi?',[['Ekin\'de zebzeli omlet, 180 ₺',bulus(k,180,15,'Omleti bölüştünüz, sohbet üç saat sürdü')],['La Liberta\'da iki bira, 140 ₺',bulus(k,140,15,'Bardakları çalmadın bile, büyük gelişme')],['Sahilde çay, 40 ₺',bulus(k,40,20,'Boğaz, çay, martılar. En güzeli buydu')],['Bu hafta yoğunum',()=>{toast(ad+': Tamam, haber ver.');bitti(3,60000)}]]);
  const[m,o]=KIZ[k].c[c.s];say(ad,m,kar(o).map(([t,v])=>[t,()=>{c.p+=v;SES.tone(700,.06,'sine',.12,900);
   if(c.p<=-2){bitti(6);give(-4);SES.bad();return say(ad,'Yok, bu böyle olmayacak. Kendine iyi bak.',[['Engellendin (-4)']])}
