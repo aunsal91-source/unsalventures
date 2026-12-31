@@ -1,0 +1,5 @@
+// Radyo Boğaziçi partisine çakma bilet: yoldan geçene 15 ₺'ye satılır, dörtte bir ihtimalle yakalanıp 200 ₺ ceza ödersin (paran yetmezse cebindeki kadar).
+const BILET={fiyat:15,ceza:200,risk:.25},BIL_OK=['"Kapıda sorun çıkmaz di mi?"','"Oha, çok ucuzmuş!"','"Hologramı nerede bunun?"','"İki kişi girebiliyor muyuz?"','"Radyo Boğaziçi diye yazıyor, tamam."'],BIL_YOK=['"Ben Radyo Boğaziçi\'ndenim, bu bilet çakma!"','"Boğaziçi\'ni tek ğ ile yazmışsın, sahte bu!"','"O parti geçen haftaydı, yakalandın!"'];
+function biletAct(){let n=null,bd=2.3;for(const q of npcs){if(q.f||q.bil||q.st!='walk')continue;const d=Math.hypot(q.x-G.x,q.z-G.z);if(d<bd){bd=d;n=q}}return n?{t:'Çakma parti bileti sat, 15 ₺',f:()=>biletSat(n)}:null}
+function biletSat(n){n.bil=1;G.yaw=Math.atan2(n.x-G.x,n.z-G.z);if(Math.random()<BILET.risk){const c=Math.min(BILET.ceza,S0.p);n.st='konus';n.t=-1.5;SES.bad();CAM.sh=.15;if(c)give(0,-c);toast(pick(BIL_YOK)+' Ceza: -'+c+' ₺','r');return}
+  n.st='happy';n.t=4;n.dn=Math.random()*7|0;give(0,BILET.fiyat);toast('Bilet satıldı: +15 ₺. '+pick(BIL_OK),'g')}

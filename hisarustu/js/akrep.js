@@ -1,5 +1,5 @@
-// Abdül sokakta kendiliğinden çıkıp akrep görevi versin mi? Kapalı: yalnızca "pasını ben alacakmışım" lafında gelir.
-const AK_SOKAK=false;
+// Abdül sokakta kendiliğinden çıkıp akrep görevi versin mi? Açık. Koşan Abdül ise yalnızca "pasını ben alacakmışım" lafında gelir.
+const AK_SOKAK=true;
 // Abdül: farklı sokaklarda karşına çıkar, "Şu akrepi öldür!" der. Akrep yol ağında kaçar; şişe, katana ya da tokatla ölür, süre dolarsa ya da arayı açarsa kurtulur.
 const AK={bek:45,ab:null,s:null,sok:'',x:1e6,z:1e6},AK_SURE=40,AK_UZAK=36;
 const akKac=()=>AK.s&&!AK.s.gone?AK.s:null,akMesgul=()=>!!(AK.s||AK.ab&&AK.ab.st!='kal');
@@ -54,15 +54,15 @@ function akrepTick(dt){const s=akKac(),A=AK.ab;
   s.y=yerY(s.x,s.z);s.g.position.set(s.x,s.y,s.z);s.g.rotation.y=s.yaw;const w=Math.sin(s.f*s.v*5);s.p[1].rotation.y=w*.22;s.p[2].rotation.y=-w*.22;s.p[1].position.y=Math.max(0,w)*.03;s.p[2].position.y=Math.max(0,-w)*.03;s.p[3].rotation.set(-.12+.1*Math.sin(s.f*6),.2*Math.sin(s.f*4),0);s.ok.position.y=1.1+.08*Math.sin(s.f*7);s.ok.rotation.y=s.f*3;
   if(Math.random()<dt*9)puff(s.x,s.y+.05,s.z,1,'#cdbb9a');
   barisUyari('Akrep '+Math.round(d)+' m, '+Math.ceil(s.t)+' sn: '+(G.b==0&&S0.sise>0?'şişe at!':G.b==1?'katana!':'tokatla!'))}
-// "Pasını ben alacakmışım" lafından sonra Abdül yandan koşarak gelir, "Biz böyle adamlar değiliz!" diye önünde sağa sola koşturur, sonra kaçar gider.
+// "Pasını ben alacakmışım" lafından sonra Abdül yandan koşarak gelir, "Biz öyle adamlar değiliz!" diye önünde sağa sola koşturur, sonra kaçar gider.
 let ADM=null,_admM=null;
 function admBit(){if(ADM){scene.remove(ADM.c.g);ADM=null}}
 function abdulKos(){admBit();abdulGit();AK.bek=Math.max(AK.bek,45);G.bt=Math.max(G.bt||0,14);const fx=-Math.sin(G.cy),fz=-Math.cos(G.cy),rx=-fz,rz=fx;let y=null;
   for(const r of[9,7,5,3.5])for(const s of kar([1,-1]))for(const o of[3,1.5,0,-1.5]){if(y)break;const x=G.x+rx*s*r+fx*o,z=G.z+rz*s*r+fz*o;if(!blocked(x,0,z)&&duz(G.x,G.z,x,z))y=[x,z,s]}
   y||=[G.x-fx*2,G.z-fz*2,1];
-  _admM||=new THREE.SpriteMaterial({transparent:true,depthTest:false,map:canvasTex(640,290,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#1c1d22';g.lineWidth=9;g.beginPath();g.roundRect(10,10,620,226,40);g.fill();g.stroke();g.beginPath();g.moveTo(280,232);g.lineTo(318,282);g.lineTo(356,232);g.fill();g.stroke();g.fillRect(284,222,68,14);g.fillStyle='#c8322b';g.font='800 92px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BİZ BÖYLE',320,76,580);g.fillText('ADAMLAR DEĞİLİZ!',320,172,580)})});
+  _admM||=new THREE.SpriteMaterial({transparent:true,depthTest:false,map:canvasTex(640,290,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#1c1d22';g.lineWidth=9;g.beginPath();g.roundRect(10,10,620,226,40);g.fill();g.stroke();g.beginPath();g.moveTo(280,232);g.lineTo(318,282);g.lineTo(356,232);g.fill();g.stroke();g.fillRect(284,222,68,14);g.fillStyle='#c8322b';g.font='800 92px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BİZ ÖYLE',320,76,580);g.fillText('ADAMLAR DEĞİLİZ!',320,172,580)})});
   const c=new Guy(_abGeo||=guyParts(ABDUL),1.03),b=new THREE.Sprite(_admM);b.scale.set(2.3,1.04,1);b.position.y=2.68;b.renderOrder=9;c.g.add(b);scene.add(c.g);
-  ADM={c,b,x:y[0],z:y[1],s:y[2],yaw:Math.atan2(G.x-y[0],G.z-y[1]),t:0,k:0,ses:0};c.g.position.set(y[0],yerY(y[0],y[1]),y[1]);c.g.rotation.y=ADM.yaw;toast('Abdül: "Biz böyle adamlar değiliz!"','r')}
+  ADM={c,b,x:y[0],z:y[1],s:y[2],yaw:Math.atan2(G.x-y[0],G.z-y[1]),t:0,k:0,ses:0};c.g.position.set(y[0],yerY(y[0],y[1]),y[1]);c.g.rotation.y=ADM.yaw;toast('Abdül: "Biz öyle adamlar değiliz!"','r')}
 function admTick(dt){const A=ADM;if(!A)return;if(room)return admBit();A.t+=dt;const fx=-Math.sin(G.cy),fz=-Math.cos(G.cy),rx=-fz,rz=fx,son=A.t>9,geldi=A.k>0;
   // önce yanına koşar, sonra önünde bir sağa bir sola; takılırsa yön değiştirir
   if(!geldi&&(Math.hypot(A.x-G.x-fx*3,A.z-G.z-fz*3)<1.2||A.t>2.5)){A.k=1;A.s=-A.s}
