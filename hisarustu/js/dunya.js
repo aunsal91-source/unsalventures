@@ -171,7 +171,7 @@ async function buildWorld(scene){
   {const h=new Heap(),q=(x,y,z,w,t,c)=>panel(h,x,y,z,0,1,w,t,col(c));q(60,50,60,1.62,1.72,'#efe8da');q(60,50,60.01,1.25,1.35,'#4a2f1c');q(60,50.25,60.012,.9,.5,'#8a5a30');q(60.2,50.3,60.014,.3,.36,'#c9944e');q(60,49.6,60.015,1.25,.5,'#38231a');kutu(h,60,49.12,60.1,0,1,1.8,.09,.3,col('#ddd4c3'));for(const s of[-1,1])for(let i=0;i<5;i++)q(60+s*(.6-i*.075),50,60.03+(i%2)*.04,.09,1.35,i%2?'#f0d9a8':'#d9b87e');
    const a=h.at(60,60);for(const s of[-1,1]){const x=60+s*.66,e=60+s*1.08,d=60.56;h.quad(a,[[x,49.33,60.02],[e,49.33,d],[e,50.67,d],[x,50.67,60.02]],[0,0,1],null,col('#8fb3c4'));const fr=(y,t)=>h.quad(a,[[x,y,60.03],[e,y,d+.01],[e,y+t,d+.01],[x,y+t,60.03]],[0,0,1],null,col('#f7f3ea'));fr(49.33,.08);fr(50.59,.08);fr(50,.04);kutu(h,e,50,d,0,1,.07,1.34,.05,col('#f7f3ea'))}
    const g=h.geo(a);g.translate(-60,-50,-60);winMesh=new THREE.InstancedMesh(g,std({side:THREE.DoubleSide,roughness:.5,emissive:'#5a3512',emissiveIntensity:.35}),W.wins.length);winMesh.frustumCulled=false;winMesh.castShadow=true;W.wins=W.wins.map((w,i)=>({x:w[0],y:w[1],z:w[2],nx:w[3],nz:w[4],i,open:true,t:0}));W.wins.forEach(w=>setWin(w,true));scene.add(winMesh)}
-  seed=1551888942;for(const f of[trees,cars,bogaz,canlilar,mahalle]){await nefes();f(scene)}}
+  seed=1551888942;for(const f of[trees,cars,bogaz,canlilar,mahalle,okulKur]){await nefes();f(scene)}}
 const RM=new Heap(),glow=new Heap();const _pd=new Set();function NET_DUP(x,z){const k=Math.round(x/9)+','+Math.round(z/9);if(_pd.has(k))return true;_pd.add(k);return false}
 
 

@@ -17,3 +17,6 @@ const bkMenu=()=>menu('Beyaz Kale','Hoş geldin, içerisi de dışarısı da biz
 EKV.beyazkale=['Beyaz Kale\'ye otur',()=>bkMenu()];
 const pogMenu=()=>menu('Poğaçacı','Tepsi yeni çıktı, sıcak sıcak. Hangisinden?',[['Peynirli poğaça',20,()=>feed(100,20,'Peynirli poğaça: 20 saniye yorulmak yok')],['Zeytinli poğaça',20,()=>feed(100,20,'Zeytinli poğaça: çekirdeği çıktı ama olsun, 20 saniye yorulmak yok')],['Tereyağlı açma',25,()=>feed(100,30,'Açma ağızda dağıldı: 30 saniye yorulmak yok')],['Demli çay',10,()=>feed(100,0,'Poğaçanın yanına çay, nefesin yerinde')]]);
 EKV.pogaca=['Poğaça al',()=>pogMenu()];
+// Cami Sokağı
+const sansimMenu=()=>menu('Şansım Döner','Bugün şansın yaver, döner yeni takıldı. Nasıl keseyim?',[['Yarım ekmek döner',90,()=>feed(100,80,'Yarım ekmek döner: turşusu bol, 80 saniye yorulmak yok')],['Dürüm döner',110,()=>feed(100,100,'Dürüm döner: lavaşı çıtır, 100 saniye yorulmak yok')],['Porsiyon döner',160,()=>feed(100,150,'Porsiyon döner: pilavı üstüne kattı, 150 saniye yorulmak yok')],['Ayran',15,()=>feed(100,0,'Ayranı diktin, bıyık oldu. Nefesin yerinde')]]);
+EKV.sansim=['Döner ye',()=>sansimMenu()];
