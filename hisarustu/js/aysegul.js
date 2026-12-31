@@ -1,7 +1,8 @@
 // Ayşegül Hanım: sade bina. Espumoso'dan yükselen adrenalin burada 15 dakikalık seansla sıfırlanır (içerisi gösterilmez).
 function adrHud(){const e=$('adr'),a=G.adr||0;e.classList.toggle('a',a>0);e.classList.toggle('t',a>60);e.firstElementChild.firstElementChild.style.width=a+'%'}
-let kalp=0;
-function adrTick(dt){if(!(G.adr>0))return;if(!G.otur)G.adr=Math.max(0,G.adr-dt*.3);if(G.adr>60&&(kalp-=dt)<0){kalp=.62;SES.tone(64,.12,'sine',.4,44);SES.tone(58,.12,'sine',.3,40,.17)}adrHud()}
+let kalp=0,uyar=0;      // uyar: adrenalin yüksekken çıkan yazının bekleme süresi
+// kendi kendine yatışır ama seansa kadar sıfıra inmez: biraz yükselmesi Ayşegül Hanım'a girmeye yeter
+function adrTick(dt){uyar-=dt;if(!(G.adr>0))return;if(G.adr<=60)uyar=Math.min(uyar,0);else if(uyar<0&&!G.otur&&!sayOpen&&!G.sean){uyar=30;toast('Çükün kalktı, Ayşegül Hanım\'a koş!')}if(!G.otur&&G.adr>5)G.adr=Math.max(5,G.adr-dt*.3);if(G.adr>60&&(kalp-=dt)<0){kalp=.62;SES.tone(64,.12,'sine',.4,44);SES.tone(58,.12,'sine',.3,40,.17)}adrHud()}
 const adrNabiz=()=>G.adr>60&&!sayOpen?.28+.28*Math.sin(performance.now()/98):0;
 function aysegulKur(){const[x,z,nx,nz]=W.pois.find(p=>p.id=='aysegul').a,y=H(x+nx,z+nz)+.05,L=[[B,'#d8cfbf',0,1.25,.05,1.5,2.5,.1],[B,'#5a1f24',0,1.13,.1,1.12,2.2,.08],[B,'#74302f',0,1.65,.15,.82,.8,.03],[B,'#74302f',0,.62,.15,.82,.72,.03],[S,'#e0b85a',.42,1.08,.18,.045,.045,.045],[B,'#b9ada0',0,.05,.5,1.9,.16,.9],[B,'#d8cfbf',0,2.62,.3,1.9,.1,.7],[B,'#2b2320',.86,1.35,.07,.14,.2,.06],[S,'#e8e2d2',.86,1.35,.11,.03,.03,.02]];
  const g=new THREE.Group(),m=new THREE.Mesh(merge(L),std({roughness:.6}));m.castShadow=m.receiveShadow=true;g.add(m);const t=canvasTex(1024,170,c=>signCanvas(c,0,0,1024,170,'AYŞEGÜL HANIM','gorev')),s=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.38),std({vertexColors:false,map:t,emissive:'#fff',emissiveMap:t,emissiveIntensity:.4,roughness:.4}));s.position.set(0,2.95,.12);g.add(s);

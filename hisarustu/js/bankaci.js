@@ -1,0 +1,8 @@
+// AhmetD'nin tabağı (Aperatif): yiyen barzo 8 saniyeliğine takım elbiseli bankacı olur, sonra eski hâline döner.
+const BNK={t:0,geo:[],ilk:[],kim:-1,c:null};let _canta=null;
+const cantaMesh=()=>{_canta||=merge([[B,'#4a2c1a',0,-.2,0,.075,.23,.34],[B,'#5e3a22',0,-.1,0,.08,.045,.345],[TOR,'#2a1a10',0,-.075,0,.055,.05,.05,0,Math.PI/2],[B,'#d9b04a',.042,-.13,.09,.008,.03,.035],[B,'#d9b04a',.042,-.13,-.09,.008,.03,.035]]);const m=new THREE.Mesh(_canta,shinyMat);m.castShadow=true;return m};
+const bankaGeo=i=>BNK.geo[i]||=guyParts({...BARZO[i].o,hd:1,vest:0,shorts:0,terlik:0,open:0,shiny:0,stripes:0,short:0,band:0,cap:0,shades:0,gel:0,kemer:1,tie:'#a3202a',top:'#22304f',bottom:'#22304f',shoes:'#17130f',glasses:!BARZO[i].o.burma});
+function bankaGiy(i){bankaSoy();const g=guys[i];BNK.kim=i;BNK.ilk[i]||=g.m.geometry;g.m.geometry=bankaGeo(i);g.hand.add(BNK.c||=cantaMesh());if(g.item)g.item.visible=false;puff(G.x,G.y+1,G.z,14,'#dfe6f2')}
+function bankaSoy(){if(BNK.kim<0)return;const g=guys[BNK.kim];g.m.geometry=BNK.ilk[BNK.kim];BNK.c.removeFromParent();if(g.item)g.item.visible=true;BNK.kim=-1;siseHud()}
+function bankaci(){BNK.t=8;bankaGiy(G.b);[523,659,784].forEach((f,i)=>SES.tone(f,.16,'triangle',.12,0,i*.1));setTimeout(()=>toast(pick(['"Efendim, kredi notunuz biraz düşük"','"Vadeli mi vadesiz mi düşünmüştünüz?"','"Dosya masrafı ayrı, imza şuraya"'])),1500)}
+function bankaTick(dt){if(!(BNK.t>0)||sayOpen||zam)return;BNK.t-=dt;if(BNK.kim!=G.b)bankaGiy(G.b);const e=guys[G.b].item;if(e)e.visible=false;if(BNK.t<=0){BNK.t=0;bankaSoy();puff(G.x,G.y+1,G.z,14,'#dfe6f2');toast('Mesai bitti, yine barzosun')}}
