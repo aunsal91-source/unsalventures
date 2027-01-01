@@ -68,8 +68,10 @@ const Q={n:0,s:0,mode:'oto',lv:HF==2?0:TOUCH?1:2,wait:0};try{Q.mode=localStorage
 const LV=[{pr:1,sh:1024,r:30,on:false,ao:false,ms:0},{pr:1.35,sh:1536,r:38,on:true,ao:false,ms:2},{pr:1.6,sh:3072,r:56,on:true,ao:true,ms:4}];
 function applyQ(){const l=LV[Q.lv];for(const M of MATS){const e=M.env_<=Q.lv?U.env:null;if(M.envMap!==e||M.haf&&Q.lv<2!=(Q.hf??Q.lv<2)){M.envMap=e;M.needsUpdate=true}}Q.hf=Q.lv<2;FX.on=l.on;FX.ao=l.ao;FX.msaa=l.ms;G.pr=Math.min(devicePixelRatio||1,l.pr)*(Q.k||1);ren.setPixelRatio(G.pr);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=l.fx===0||Q.lv===0?.86:1.5;const s=sun.shadow,c=s.camera;if(s.mapSize.x!=l.sh){s.mapSize.set(l.sh,l.sh);s.map?.dispose();s.map=null}c.left=c.bottom=-l.r;c.right=c.top=l.r;c.updateProjectionMatrix();U.uR.value=l.r*.86;if(typeof _fx!='undefined')_fx=1e9;size()}
 const ZAYIF=()=>{const g=ren.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return/Intel|UHD|Iris|SwiftShader|Basic Render/i.test(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')};
-function setQ(m){Q.mode=m;Q.dur=Q.pf=Q.at=0;Q.k=1;Q.lv=m=='oto'?(HF==2?0:HF||ZAYIF()?1:2):+m;try{localStorage.setItem('hb_grafik',m)}catch(e){}applyQ()}
-function kalite(raw){if(Q.mode!='oto'||Q.dur||raw>.3||document.hidden||room){Q.n=Q.s=0;return}Q.n++;Q.s+=raw;if(Q.s<2.5)return;const f=Q.n/Q.s;Q.fps=f;Q.n=Q.s=0;if(Q.at){Q.at=0;return}
+function setQ(m){const lv=m=='oto'?(HF==2?0:HF||ZAYIF()?1:2):+m,f=()=>{Q.dur=Q.pf=Q.at=0;Q.k=1;Q.lv=lv;applyQ();derPlan()};Q.mode=m;try{localStorage.setItem('hb_grafik',m)}catch(e){}DER.ist=null;
+  // yeni kalite önce arkada hazırlanır, oyun donmadan geçilir
+  if(lv==Q.lv||derHazir('sehir:'+lv))f();else{DER.ist={lv,f};derOne('sehir:'+lv);toast('Grafik hazırlanıyor, birazdan değişecek')}}
+function kalite(raw){if(Q.mode!='oto'||Q.dur||DER.ist||raw>.3||document.hidden||room){Q.n=Q.s=0;return}Q.n++;Q.s+=raw;if(Q.s<2.5)return;const f=Q.n/Q.s;Q.fps=f;Q.n=Q.s=0;if(Q.at){Q.at=0;return}
   // düşürmek işe yaramadıysa geri al ve öyle kal
-  if(Q.pf&&f<Q.pf*1.03){[Q.lv,Q.k]=Q.on_;Q.dur=1;applyQ();return}
-  if(f<46){Q.pf=f;Q.on_=[Q.lv,Q.k||1];if((Q.k||1)>(Q.lv||f>=30?.8:.65))Q.k=f<32?.72:(Q.k||1)*.86;else if(Q.lv>0){Q.lv--;Q.k=Q.lv?1:.85}else{Q.dur=1;return}Q.at=1;applyQ()}else Q.pf=0}
+  if(Q.pf&&f<Q.pf*1.03){[Q.lv,Q.k]=Q.on_;Q.dur=1;applyQ();derPlan();return}
+  if(f<46){if(Q.lv)derOne('sehir:'+(Q.lv-1));if(Q.lv>0&&(Q.k||1)<=.8&&!derHazir('sehir:'+(Q.lv-1)))return;Q.pf=f;Q.on_=[Q.lv,Q.k||1];if((Q.k||1)>(Q.lv||f>=30?.8:.65))Q.k=f<32?.72:(Q.k||1)*.86;else if(Q.lv>0){Q.lv--;Q.k=Q.lv?1:.85}else{Q.dur=1;return}Q.at=1;applyQ();derPlan()}else Q.pf=0}

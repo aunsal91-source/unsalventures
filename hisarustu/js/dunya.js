@@ -38,9 +38,10 @@ class Heap{
 }
 // uzaktaki ince detay çizilmez
 const FAR=[];function uzak(m,d){const s=m.boundingSphere||(m.geometry.computeBoundingSphere(),m.geometry.boundingSphere);if(s.center.x+s.radius<560)FAR.push({m,x:s.center.x,z:s.center.z,d:d+s.radius,b:s.radius})}
-let _fx=1e9,_fz=0,_fn=0;function farTick(x,z){if(Math.hypot(x-_fx,z-_fz)<8)return;_fn++;_fx=x;_fz=z;const now=performance.now();for(const f of FAR){const D=Math.hypot(f.x-x,f.z-z)-f.b,v=f.m.visible=D<(f.d-f.b)*GK();
+// yeni görünen parçalar ekran kartına birkaç karede, sırayla yüklenir
+const YUK=[];let _fx=1e9,_fz=0,_fn=0;function farTick(x,z){const at=Math.hypot(x-_fx,z-_fz);if(at<8){for(let k=0;k<2&&YUK.length;k++){const f=YUK.shift();f.sr=0;if(f.v){f.m.visible=true;f.up=1}}return}for(const f of YUK)f.sr=0;YUK.length=0;_fn++;_fx=x;_fz=z;const now=performance.now();for(const f of FAR){const D=Math.hypot(f.x-x,f.z-z)-f.b,v=f.v=D<(f.d-f.b)*GK(),ac=v&&(f.up||at>30);f.m.visible=ac;if(ac)f.up=1;else if(v){f.sr=D;YUK.push(f)}
   // uzakta kalan parça ekran kartından atılır, yaklaşınca yeniden yüklenir
-  if(v){f.t=0}else if(D>f.d+90){if(!f.t)f.t=now;else if(f.t>0&&now-f.t>9000){f.m.geometry.dispose();f.t=-1}}}for(const f of LODS)f(x,z)}
+  if(v){f.t=0}else if(D>f.d+90){if(!f.t)f.t=now;else if(f.t>0&&now-f.t>9000){f.m.geometry.dispose();f.t=-1;f.up=0}}}YUK.sort((a,b)=>a.sr-b.sr);for(const f of LODS)f(x,z)}
 // yakında ayrıntılı, uzakta sade örnekler: I=[{m,c,x,z}]
 const LODS=[];function lod(scene,I,near,far,R,cap,cell,colored,dist){const Z=new THREE.Matrix4().makeScale(0,0,0),by=new Map();I.forEach(q=>{const k=Math.floor(q.x/cell)+','+Math.floor(q.z/cell);by.has(k)?by.get(k).push(q):by.set(k,[q])});
   for(const L of by.values()){const M=far.map(([g,mt])=>new THREE.InstancedMesh(g,mt,L.length));L.forEach((q,i)=>{q.M=M;q.i=i;M.forEach((o,k)=>{o.setMatrixAt(i,q.m);if(colored[k])o.setColorAt(i,q.c)})});M.forEach(o=>{o.computeBoundingSphere();o.castShadow=false;o.receiveShadow=true;scene.add(o);if(dist)uzak(o,dist)})}
